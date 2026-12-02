@@ -133,7 +133,7 @@ static void ble_thread(void *p1, void *p2, void *p3)
 	}
 }
 
-static K_THREAD_STACK_DEFINE(ble_stack, 1536);
+static K_THREAD_STACK_DEFINE(ble_stack, 2048);
 static struct k_thread ble_thread_data;
 
 int ble_start(void)

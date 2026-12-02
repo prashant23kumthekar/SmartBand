@@ -1,0 +1,56 @@
+cmake:
+  application:
+    configuration-dir: '/home/pk/git/SmartBand/btl'
+    source-dir: '/home/pk/git/SmartBand/btl'
+  board:
+    name: 'nrf52840dk'
+    path:
+     - '/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk'
+    qualifiers: 'nrf52840'
+    revision: ''
+  devicetree:
+    bindings-dirs:
+     - '/home/pk/git/SmartBand/zephyr/dts/bindings'
+    extra-user-files:
+     - '/home/pk/git/SmartBand/btl/app.overlay'
+    files:
+     - '/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts'
+     - '/home/pk/git/SmartBand/btl/boards/nrf52840dk_nrf52840.overlay'
+     - '/home/pk/git/SmartBand/btl/app.overlay'
+    include-dirs:
+     - '/home/pk/git/SmartBand/zephyr/include'
+     - '/home/pk/git/SmartBand/zephyr/include/zephyr'
+     - '/home/pk/git/SmartBand/zephyr/dts/common'
+     - '/home/pk/git/SmartBand/zephyr/dts/vendor'
+     - '/home/pk/git/SmartBand/zephyr/dts/rx'
+     - '/home/pk/git/SmartBand/zephyr/dts/x86'
+     - '/home/pk/git/SmartBand/zephyr/dts/xtensa'
+     - '/home/pk/git/SmartBand/zephyr/dts/sparc'
+     - '/home/pk/git/SmartBand/zephyr/dts/riscv'
+     - '/home/pk/git/SmartBand/zephyr/dts/posix'
+     - '/home/pk/git/SmartBand/zephyr/dts/arm64'
+     - '/home/pk/git/SmartBand/zephyr/dts/arm'
+     - '/home/pk/git/SmartBand/zephyr/dts/arc'
+     - '/home/pk/git/SmartBand/zephyr/dts'
+    user-files:
+     - '/home/pk/git/SmartBand/btl/boards/nrf52840dk_nrf52840.overlay'
+  kconfig:
+    files:
+     - '/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840_defconfig'
+     - '/home/pk/git/SmartBand/btl/prj.conf'
+    user-files:
+     - '/home/pk/git/SmartBand/btl/prj.conf'
+  toolchain:
+    name: 'zephyr'
+    path: '/home/pk/git/SmartBand/zephyr-sdk-1.0.1'
+  vendor-specific:
+    nordic:
+      svdfile: '/home/pk/git/SmartBand/modules/hal/nordic/nrfx/bsp/stable/mdk/nrf52840.svd'
+  zephyr:
+    version: '4.4.2'
+    zephyr-base: '/home/pk/git/SmartBand/zephyr'
+version: '0.1.0'
+west:
+  command: '/home/pk/zephyr-venv/bin/west build -p -b nrf52840dk/nrf52840 -d build-btl btl'
+  topdir: '/home/pk/git/SmartBand'
+  version: '1.5.0'

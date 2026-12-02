@@ -1,0 +1,27 @@
+/*
+ * Bootloader in the first 192 KB. Application is linked at 0x30000.
+ */
+
+/ {
+	chosen {
+		zephyr,code-partition = &boot_partition;
+	};
+};
+
+&gpio0 {
+	status = "okay";
+};
+
+&gpio1 {
+	status = "okay";
+};
+
+&boot_partition {
+	reg = <0x00000000 0x00030000>;
+};
+
+&slot0_partition {
+	reg = <0x00030000 0x000c8000>;
+};
+
+/delete-node/ &slot1_partition;

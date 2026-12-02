@@ -3,6 +3,10 @@
 /build/
 /zephyr-sdk-1.0.1
 zephyr-sdk-1.0.1_linux-x86_64_gnu.tar.xz
+btl/generated_key.conf
+server/.pytest_cache/
+server/data/*.sqlite3
+server/data/firmware/
 twister-out*/
 .cache/
 *.pyc

@@ -1,0 +1,3 @@
+"cmsis_6":"/home/pk/git/SmartBand/modules/hal/cmsis_6":"${ZEPHYR_CMSIS_6_CMAKE_DIR}"
+"hal_nordic":"/home/pk/git/SmartBand/modules/hal/nordic":"${ZEPHYR_HAL_NORDIC_CMAKE_DIR}"
+"segger":"/home/pk/git/SmartBand/modules/debug/segger":"${ZEPHYR_SEGGER_CMAKE_DIR}"

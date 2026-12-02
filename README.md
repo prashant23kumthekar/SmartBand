@@ -7,6 +7,9 @@ nRF52840 activity-band firmware on Zephyr 4.4.2. The application lives in `app/`
 ```
 app/            SmartBand application
 app/ble/        BLE advertising and GATT services
+btl/            BLE DFU bootloader (flash driver + GATT + jump to app)
+server/         Ubuntu FastAPI firmware update server
+mobile/         Flutter companion
 zephyr/         Zephyr 4.4.2
 modules/        cmsis_6, hal_nordic, segger
 hardware/schematic/   KiCad rev A schematic
@@ -120,6 +123,17 @@ To refresh Zephyr from GitHub instead of the snapshot: remove `zephyr/` and `mod
 ## Build
 
 From the repository root, with the **3.12** venv active (`which west` inside that venv) and `ZEPHYR_SDK_INSTALL_DIR` set. A successful configure line looks like `Found Python3: .../zephyr-venv/bin/python3.12`.
+
+BLE bootloader then application (OTA, replaces the UF2 bootloader — use SWD):
+
+```
+west build -p -b promicro_nrf52840/nrf52840 btl
+west flash
+west build -p -b promicro_nrf52840/nrf52840 app
+west flash
+```
+
+Bootloader sources are `btl/src/`. The Ubuntu package server is `server/` (`cd server && PYTHONPATH=. pytest -q`). See `btl/README.md` and `server/README.md`.
 
 nRF52840 Development Kit:
 

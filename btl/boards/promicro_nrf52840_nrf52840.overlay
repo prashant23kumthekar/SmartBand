@@ -1,0 +1,18 @@
+/*
+ * Hold P1.13 to GND through reset to stay in the BLE bootloader.
+ */
+
+/ {
+	aliases {
+		sw0 = &dfu_button;
+	};
+
+	buttons {
+		compatible = "gpio-keys";
+
+		dfu_button: dfu_button {
+			gpios = <&gpio1 13 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "DFU";
+		};
+	};
+};

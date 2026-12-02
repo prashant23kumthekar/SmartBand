@@ -1,0 +1,6 @@
+# Keep the development public key. Production private keys stay off git.
+../generated_key.conf
+*.pem
+!root-ec-p256-pub.pem
+!README.md
+!root-ec-p256-pub.c

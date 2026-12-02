@@ -1,0 +1,5 @@
+west:
+  command: /home/pk/zephyr-venv/bin/west build -p -b nrf52840dk/nrf52840 -d build-btl
+    btl
+  topdir: /home/pk/git/SmartBand
+  version: 1.5.0

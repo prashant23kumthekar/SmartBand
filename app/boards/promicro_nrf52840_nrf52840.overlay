@@ -19,11 +19,15 @@
  *   P1.00 SDA, P0.11 SCL, plus 4.7 kΩ pull-ups to 3V3
  *   LSM6DSO (0x6A, SDO/SA0 low, CS tied to VDD),
  *   MAX30102 (0x57), MAX17048 (0x36), SSD1306 (0x3C)
+ *
+ * Application is linked at 0x30000 (slot0). Flash the BLE bootloader in
+ * btl/ first over SWD.
  */
 
 / {
 	chosen {
 		zephyr,display = &ssd1306;
+		zephyr,code-partition = &slot0_partition;
 	};
 
 	aliases {
@@ -78,3 +82,13 @@
 		reset-gpios = <&gpio1 11 GPIO_ACTIVE_LOW>;
 	};
 };
+
+&boot_partition {
+	reg = <0x00000000 0x00030000>;
+};
+
+&slot0_partition {
+	reg = <0x00030000 0x000c8000>;
+};
+
+/delete-node/ &slot1_partition;

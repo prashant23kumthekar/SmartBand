@@ -1,0 +1,19 @@
+[Unit]
+Description=SmartBand OTA firmware server
+After=network.target
+
+[Service]
+Type=simple
+User=smartband-ota
+Group=smartband-ota
+WorkingDirectory=/opt/smartband/server
+Environment=SMARTBAND_DATA_DIR=/var/lib/smartband-ota
+Environment=SMARTBAND_SIGNING_KEY=/etc/smartband/root-ec-p256.pem
+Environment=SMARTBAND_ADMIN_TOKEN_FILE=/etc/smartband/admin.token
+ExecStart=/opt/smartband/venv/bin/uvicorn smartband_ota.app:app --host 127.0.0.1 --port 8080
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
