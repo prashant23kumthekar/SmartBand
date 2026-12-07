@@ -12,6 +12,9 @@ class Whoop {
   static const peak = Color(0xFFFF6157);
   static const steps = Color(0xFFF5EBD1);
   static const live = Color(0xFF5CC7FF);
+  static const recovery = Color(0xFF29DB94);
+  static const strain = Color(0xFF6BA3FF);
+  static const sleep = Color(0xFFB38CFF);
 
   static Color zoneColor(HeartZone zone) {
     switch (zone) {
