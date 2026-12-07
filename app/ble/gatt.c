@@ -7,16 +7,24 @@
  *  Steps    fb5a0002-6c4b-4a5a-9f10-b1c2d3e4f500  uint32 little-endian
  *  Moving   fb5a0003-6c4b-4a5a-9f10-b1c2d3e4f500  uint8, 1 while the IMU
  *                                                 reports motion
+ *  Enter DFU fb5a0004-6c4b-4a5a-9f10-b1c2d3e4f500  write 0x01 → stay in
+ *                                                 bootloader after reboot
  */
 
 #include "gatt.h"
 
 #include "band.h"
 
+#include <hal/nrf_power.h>
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/gatt.h>
 #include <zephyr/bluetooth/uuid.h>
+#include <zephyr/kernel.h>
 #include <zephyr/sys/byteorder.h>
+#include <zephyr/sys/printk.h>
+#include <zephyr/sys/reboot.h>
+
+#define DFU_STAY_MAGIC 0xB1u
 
 static const struct bt_uuid_128 activity_svc_uuid =
 	BT_UUID_INIT_128(BT_UUID_128_ENCODE(0xfb5a0001, 0x6c4b, 0x4a5a, 0x9f10, 0xb1c2d3e4f500));
@@ -24,6 +32,8 @@ static const struct bt_uuid_128 steps_uuid =
 	BT_UUID_INIT_128(BT_UUID_128_ENCODE(0xfb5a0002, 0x6c4b, 0x4a5a, 0x9f10, 0xb1c2d3e4f500));
 static const struct bt_uuid_128 moving_uuid =
 	BT_UUID_INIT_128(BT_UUID_128_ENCODE(0xfb5a0003, 0x6c4b, 0x4a5a, 0x9f10, 0xb1c2d3e4f500));
+static const struct bt_uuid_128 enter_dfu_uuid =
+	BT_UUID_INIT_128(BT_UUID_128_ENCODE(0xfb5a0004, 0x6c4b, 0x4a5a, 0x9f10, 0xb1c2d3e4f500));
 
 static bool steps_notify;
 static bool moving_notify;
@@ -53,6 +63,34 @@ static ssize_t read_steps(struct bt_conn *conn, const struct bt_gatt_attr *attr,
 	return bt_gatt_attr_read(conn, attr, buf, len, offset, &steps, sizeof(steps));
 }
 
+static void enter_dfu_work(struct k_work *work)
+{
+	ARG_UNUSED(work);
+	printk("app: reboot into DFU bootloader\n");
+	nrf_power_gpregret_set(NRF_POWER, 0, DFU_STAY_MAGIC);
+	sys_reboot(SYS_REBOOT_COLD);
+}
+
+static K_WORK_DELAYABLE_DEFINE(dfu_reboot_work, enter_dfu_work);
+
+static ssize_t write_enter_dfu(struct bt_conn *conn, const struct bt_gatt_attr *attr,
+			       const void *buf, uint16_t len, uint16_t offset,
+			       uint8_t flags)
+{
+	const uint8_t *p = buf;
+
+	ARG_UNUSED(conn);
+	ARG_UNUSED(attr);
+	ARG_UNUSED(flags);
+
+	if (offset != 0 || len < 1 || p[0] != 0x01) {
+		return BT_GATT_ERR(BT_ATT_ERR_VALUE_NOT_ALLOWED);
+	}
+
+	k_work_schedule(&dfu_reboot_work, K_MSEC(250));
+	return len;
+}
+
 static ssize_t read_moving(struct bt_conn *conn, const struct bt_gatt_attr *attr,
 			   void *buf, uint16_t len, uint16_t offset)
 {
@@ -76,6 +114,9 @@ BT_GATT_SERVICE_DEFINE(activity_svc,
 			       BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
 			       BT_GATT_PERM_READ, read_moving, NULL, NULL),
 	BT_GATT_CCC(moving_ccc_changed, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
+	BT_GATT_CHARACTERISTIC(&enter_dfu_uuid.uuid,
+			       BT_GATT_CHRC_WRITE,
+			       BT_GATT_PERM_WRITE, NULL, write_enter_dfu, NULL),
 );
 
 void gatt_activity_notify(void)

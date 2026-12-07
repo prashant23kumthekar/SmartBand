@@ -35,6 +35,10 @@ void main() {
     expect(find.text('4,281'), findsOneWidget);
     expect(find.text('Live'), findsOneWidget);
     expect(find.text('78%'), findsOneWidget);
+    expect(find.text('Upgrade firmware'), findsOneWidget);
+    await tester.tap(find.text('Update'));
+    await tester.pump();
+    expect(find.text('Firmware update'), findsWidgets);
   });
 
   testWidgets('empty band asks to connect', (tester) async {

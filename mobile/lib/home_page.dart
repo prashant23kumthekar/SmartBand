@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smartband_companion/band_controller.dart';
 import 'package:smartband_companion/models.dart';
+import 'package:smartband_companion/screens/firmware_page.dart';
 import 'package:smartband_companion/theme.dart';
 import 'package:smartband_companion/widgets.dart';
 
@@ -27,6 +28,21 @@ class HomePage extends StatelessWidget {
                   const SizedBox(height: 18),
                   _ConnectBanner(band: band),
                 ],
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => FirmwarePage(band: band),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.system_update_alt),
+                    label: const Text('Upgrade firmware'),
+                  ),
+                ),
                 const SizedBox(height: 22),
                 _Rings(band: band, zoneColor: zoneColor),
                 const SizedBox(height: 22),
@@ -485,6 +501,22 @@ class _DeviceSheet extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 22),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () {
+                    final nav = Navigator.of(context);
+                    nav.pop();
+                    nav.push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => FirmwarePage(band: band),
+                      ),
+                    );
+                  },
+                  child: const Text('Firmware update'),
+                ),
+              ),
+              const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(

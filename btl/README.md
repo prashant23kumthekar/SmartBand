@@ -37,8 +37,13 @@ nRF52840 DK: same commands with `-b nrf52840dk/nrf52840`.
 
 ## Stay in DFU
 
-Hold **P1.13** (Promicro) or **BUTTON1** (DK) to GND through reset. The
-device advertises as **SmartBand-DFU**.
+The companion **Firmware update** command writes GATT `fb5a0004` (0x01). The
+application sets a retained reset flag and reboots. The bootloader sees that
+flag and **stays in DFU**, advertising as **SmartBand-DFU**, until the phone
+finishes VALIDATE + ACTIVATE.
+
+Hold **P1.13** (Promicro) or **BUTTON1** (DK) to GND through reset only if the
+application is missing.
 
 If the slot has no valid trailer/hash, DFU starts without the button.
 

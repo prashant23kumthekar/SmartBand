@@ -6,6 +6,7 @@ import 'package:smartband_companion/health/engine.dart';
 import 'package:smartband_companion/health/irregular.dart';
 import 'package:smartband_companion/health/profile.dart';
 import 'package:smartband_companion/health/workouts.dart';
+import 'package:smartband_companion/screens/firmware_page.dart';
 import 'package:smartband_companion/theme.dart';
 import 'package:smartband_companion/widgets.dart';
 
@@ -22,6 +23,13 @@ class MoreSheet extends StatelessWidget {
         child: ListView(
           shrinkWrap: true,
           children: [
+            ListTile(
+              title: const Text('Firmware update'),
+              subtitle: Text(
+                'OTA over BLE · ${band.metrics.firmware ?? 'version unknown'}',
+              ),
+              onTap: () => _open(context, FirmwarePage(band: band)),
+            ),
             ListTile(
               title: const Text('Silent alarm'),
               subtitle: const Text('Vibration only. Phone fallback.'),

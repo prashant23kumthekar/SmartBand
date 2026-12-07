@@ -6,6 +6,7 @@
  */
 
 #include "ble_dfu.h"
+#include "dfu_flag.h"
 #include "flash_img.h"
 #include "img.h"
 #include "jump.h"
@@ -72,7 +73,9 @@ int main(void)
 		return 0;
 	}
 
-	if (!dfu_button_held() && app_is_valid()) {
+	if (dfu_stay_requested()) {
+		printk("btl: application requested DFU, staying\n");
+	} else if (!dfu_button_held() && app_is_valid()) {
 		jump_to_application();
 	}
 

@@ -12,6 +12,7 @@
  */
 
 #include "ble_dfu.h"
+#include "dfu_flag.h"
 #include "flash_img.h"
 #include "img.h"
 
@@ -326,6 +327,7 @@ static ssize_t handle_activate(void)
 	}
 
 	printk("dfu: activate, reboot\n");
+	dfu_clear_stay();
 	k_msleep(200);
 	sys_reboot(SYS_REBOOT_COLD);
 	return 1;

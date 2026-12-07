@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,6 +45,8 @@ class BandController extends ChangeNotifier {
   String? statusMessage;
   String deviceName = BandIds.advertisedName;
   int stepScale = 10000;
+
+  String? get connectedId => _deviceId;
 
   bool _shouldReconnect = true;
   String? _deviceId;
@@ -94,7 +97,7 @@ class BandController extends ChangeNotifier {
     _scanSub ??= UniversalBle.scanStream.listen(_onScan);
     try {
       await UniversalBle.startScan(
-        scanFilter: ScanFilter(withServices: [BandIds.heartRateService]),
+        scanFilter: ScanFilter(withNamePrefix: ['SmartBand']),
       );
     } catch (error) {
       link = LinkState.idle;
@@ -135,6 +138,38 @@ class BandController extends ChangeNotifier {
           'Could not connect. Move the band closer and search again.';
       notifyListeners();
       debugPrint('Connect: $error');
+    }
+  }
+
+  /// Tell the running application to reboot and stay in the BLE bootloader.
+  Future<void> requestDfu() async {
+    final id = _deviceId;
+    if (_preview) {
+      link = LinkState.idle;
+      notifyListeners();
+      return;
+    }
+    if (id == null || link != LinkState.connected) {
+      throw StateError('Connect the band in application mode first.');
+    }
+    _shouldReconnect = false;
+    await UniversalBle.write(
+      id,
+      BandIds.activity,
+      BandIds.enterDfu,
+      Uint8List.fromList([0x01]),
+    );
+  }
+
+  Future<void> waitUntilDisconnected({
+    Duration timeout = const Duration(seconds: 15),
+  }) async {
+    final deadline = DateTime.now().add(timeout);
+    while (link == LinkState.connected || link == LinkState.connecting) {
+      if (DateTime.now().isAfter(deadline)) {
+        return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 150));
     }
   }
 
@@ -226,7 +261,7 @@ class BandController extends ChangeNotifier {
   void _onScan(BleDevice device) {
     final name = device.name ?? device.rawName;
     if (name == null ||
-        name.toLowerCase() != BandIds.advertisedName.toLowerCase()) {
+        !name.toLowerCase().startsWith('smartband')) {
       return;
     }
     final rssi = device.rssi ?? -90;

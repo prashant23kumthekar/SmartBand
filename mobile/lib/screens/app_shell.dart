@@ -3,6 +3,7 @@ import 'package:smartband_companion/band_controller.dart';
 import 'package:smartband_companion/health/engine.dart';
 import 'package:smartband_companion/health/irregular.dart';
 import 'package:smartband_companion/home_page.dart';
+import 'package:smartband_companion/screens/firmware_page.dart';
 import 'package:smartband_companion/screens/more_pages.dart';
 import 'package:smartband_companion/screens/recovery_page.dart';
 import 'package:smartband_companion/screens/sleep_page.dart';
@@ -37,6 +38,7 @@ class _AppShellState extends State<AppShell> {
               StrainPage(health: health, band: widget.band),
               SleepPage(health: health),
               HomePage(band: widget.band),
+              FirmwarePage(band: widget.band, embedded: true),
             ],
           ),
           bottomNavigationBar: NavigationBar(
@@ -64,6 +66,11 @@ class _AppShellState extends State<AppShell> {
                 icon: Icon(Icons.watch_outlined),
                 selectedIcon: Icon(Icons.watch),
                 label: 'Band',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.system_update_alt_outlined),
+                selectedIcon: Icon(Icons.system_update_alt),
+                label: 'Update',
               ),
             ],
           ),

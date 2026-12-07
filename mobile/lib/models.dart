@@ -64,5 +64,14 @@ class BandIds {
   static const activity = 'fb5a0001-6c4b-4a5a-9f10-b1c2d3e4f500';
   static const steps = 'fb5a0002-6c4b-4a5a-9f10-b1c2d3e4f500';
   static const moving = 'fb5a0003-6c4b-4a5a-9f10-b1c2d3e4f500';
+  static const enterDfu = 'fb5a0004-6c4b-4a5a-9f10-b1c2d3e4f500';
   static const advertisedName = 'SmartBand';
+  static const dfuName = 'SmartBand-DFU';
+  static const otaService = 'fb5a00e0-6c4b-4a5a-9f10-b1c2d3e4f500';
+  static const otaControl = 'fb5a00e1-6c4b-4a5a-9f10-b1c2d3e4f500';
+  static const otaData = 'fb5a00e2-6c4b-4a5a-9f10-b1c2d3e4f500';
+  static const otaVersion = 'fb5a00e3-6c4b-4a5a-9f10-b1c2d3e4f500';
+  static const otaProgress = 'fb5a00e4-6c4b-4a5a-9f10-b1c2d3e4f500';
+  static const otaStatus = 'fb5a00e5-6c4b-4a5a-9f10-b1c2d3e4f500';
+  static const hwId = 'NRF52840-PM-A';
 }
