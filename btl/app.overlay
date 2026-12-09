@@ -19,9 +19,3 @@
 &boot_partition {
 	reg = <0x00000000 0x00030000>;
 };
-
-&slot0_partition {
-	reg = <0x00030000 0x000c8000>;
-};
-
-/delete-node/ &slot1_partition;

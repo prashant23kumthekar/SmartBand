@@ -169,14 +169,6 @@
     ],
     [
         [
-            "void nrf_qspi_nor_xip_enable",
-            "const struct device *dev, bool enable"
-        ],
-        "nrf_qspi_nor.h",
-        true
-    ],
-    [
-        [
             "int flash_read",
             "const struct device *dev, off_t offset, void *data, size_t len"
         ],
@@ -373,6 +365,46 @@
             "const struct device *dev"
         ],
         "gpio.h",
+        true
+    ],
+    [
+        [
+            "ssize_t hwinfo_get_device_id",
+            "uint8_t *buffer, size_t length"
+        ],
+        "hwinfo.h",
+        true
+    ],
+    [
+        [
+            "int hwinfo_get_device_eui64",
+            "uint8_t *buffer"
+        ],
+        "hwinfo.h",
+        true
+    ],
+    [
+        [
+            "int hwinfo_get_reset_cause",
+            "uint32_t *cause"
+        ],
+        "hwinfo.h",
+        true
+    ],
+    [
+        [
+            "int hwinfo_clear_reset_cause",
+            "void"
+        ],
+        "hwinfo.h",
+        true
+    ],
+    [
+        [
+            "int hwinfo_get_supported_reset_cause",
+            "uint32_t *supported"
+        ],
+        "hwinfo.h",
         true
     ],
     [
@@ -2841,46 +2873,6 @@
     ],
     [
         [
-            "ssize_t hwinfo_get_device_id",
-            "uint8_t *buffer, size_t length"
-        ],
-        "hwinfo.h",
-        false
-    ],
-    [
-        [
-            "int hwinfo_get_device_eui64",
-            "uint8_t *buffer"
-        ],
-        "hwinfo.h",
-        false
-    ],
-    [
-        [
-            "int hwinfo_get_reset_cause",
-            "uint32_t *cause"
-        ],
-        "hwinfo.h",
-        false
-    ],
-    [
-        [
-            "int hwinfo_clear_reset_cause",
-            "void"
-        ],
-        "hwinfo.h",
-        false
-    ],
-    [
-        [
-            "int hwinfo_get_supported_reset_cause",
-            "uint32_t *supported"
-        ],
-        "hwinfo.h",
-        false
-    ],
-    [
-        [
             "int i2c_configure",
             "const struct device *dev, uint32_t dev_config"
         ],
@@ -4045,6 +4037,14 @@
             "const struct device *dev, size_t *mock_size"
         ],
         "flash_simulator.h",
+        false
+    ],
+    [
+        [
+            "void nrf_qspi_nor_xip_enable",
+            "const struct device *dev, bool enable"
+        ],
+        "nrf_qspi_nor.h",
         false
     ],
     [

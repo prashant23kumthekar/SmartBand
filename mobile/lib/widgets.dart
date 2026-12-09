@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:smartband_companion/health/vitals.dart';
 import 'package:smartband_companion/models.dart';
 
 class MetricRing extends StatelessWidget {
@@ -76,6 +77,112 @@ class _RingPainter extends CustomPainter {
     return oldDelegate.progress != progress ||
         oldDelegate.color != color ||
         oldDelegate.stroke != stroke;
+  }
+}
+
+class VitalChart extends StatelessWidget {
+  const VitalChart({
+    super.key,
+    required this.points,
+    required this.color,
+    this.baseline,
+    this.height = 72,
+  });
+
+  final List<TimedValue> points;
+  final Color color;
+  final double? baseline;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _VitalPainter(points: points, color: color, baseline: baseline),
+      child: SizedBox(height: height, width: double.infinity),
+    );
+  }
+}
+
+class _VitalPainter extends CustomPainter {
+  _VitalPainter({
+    required this.points,
+    required this.color,
+    this.baseline,
+  });
+
+  final List<TimedValue> points;
+  final Color color;
+  final double? baseline;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final grid = Paint()..color = Colors.white.withValues(alpha: 0.06);
+    for (var i = 1; i <= 3; i++) {
+      final y = size.height * i / 4;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
+    }
+    if (points.isEmpty) return;
+
+    final values = points.map((sample) => sample.value).toList();
+    var minV = values.reduce(math.min);
+    var maxV = values.reduce(math.max);
+    if (baseline != null) {
+      minV = math.min(minV, baseline!);
+      maxV = math.max(maxV, baseline!);
+    }
+    final span = maxV - minV;
+    final low = span >= 0.2 ? minV - span * 0.2 : minV - 1;
+    final high = span >= 0.2 ? maxV + span * 0.2 : maxV + 1;
+    final range = (high - low).clamp(0.001, double.infinity);
+
+    Offset pointAt(int index) {
+      final x = points.length == 1
+          ? size.width / 2
+          : size.width * index / (points.length - 1);
+      final t = ((values[index] - low) / range).clamp(0.0, 1.0);
+      return Offset(x, size.height - size.height * t);
+    }
+
+    if (baseline != null) {
+      final t = ((baseline! - low) / range).clamp(0.0, 1.0);
+      final y = size.height - size.height * t;
+      canvas.drawLine(
+        Offset(0, y),
+        Offset(size.width, y),
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.28)
+          ..strokeWidth = 1
+          ..style = PaintingStyle.stroke,
+      );
+    }
+
+    final line = Path();
+    if (points.length == 1) {
+      final y = pointAt(0).dy;
+      line.moveTo(0, y);
+      line.lineTo(size.width, y);
+    } else {
+      line.moveTo(pointAt(0).dx, pointAt(0).dy);
+      for (var i = 1; i < points.length; i++) {
+        line.lineTo(pointAt(i).dx, pointAt(i).dy);
+      }
+    }
+    canvas.drawPath(
+      line,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_VitalPainter oldDelegate) {
+    return oldDelegate.points != points ||
+        oldDelegate.color != color ||
+        oldDelegate.baseline != baseline;
   }
 }
 

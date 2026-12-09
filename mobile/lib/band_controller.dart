@@ -380,6 +380,22 @@ class BandController extends ChangeNotifier {
       final text = parseText(data);
       if (text == null) return;
       metrics.model = text;
+    } else if (id == canonicalUuid(BandIds.hrv)) {
+      final hrv = parseHrvRmssdMs(data);
+      if (hrv == null) return;
+      metrics.hrvRmssdMs = hrv;
+    } else if (id == canonicalUuid(BandIds.respiratory)) {
+      final rate = parseRespiratoryRate(data);
+      if (rate == null) return;
+      metrics.respiratoryRate = rate;
+    } else if (id == canonicalUuid(BandIds.rhr)) {
+      final rhr = parseRhr(data);
+      if (rhr == null) return;
+      metrics.rhrBpm = rhr;
+    } else if (id == canonicalUuid(BandIds.skinTemp)) {
+      final temp = parseSkinTempC(data);
+      if (temp == null) return;
+      metrics.skinTempC = temp;
     } else {
       return;
     }

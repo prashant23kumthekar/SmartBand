@@ -75,6 +75,21 @@ void main() {
     expect(find.textContaining('need'), findsWidgets);
   });
 
+  testWidgets('recovery vital tiles open last-night and 7-day graphs', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final band = BandController.preview();
+    final health = previewHealth(band);
+    await tester.pumpWidget(SmartBandApp(controller: band, health: health));
+    expect(find.textContaining('ms'), findsWidgets);
+    expect(find.textContaining('/min'), findsWidgets);
+    await tester.tap(find.text('HRV'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('LAST NIGHT'), findsOneWidget);
+    expect(find.text('7 DAYS'), findsOneWidget);
+  });
+
   testWidgets('irregular alert shows emergency copy without AFib claims', (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 640));
     addTearDown(() => tester.binding.setSurfaceSize(null));

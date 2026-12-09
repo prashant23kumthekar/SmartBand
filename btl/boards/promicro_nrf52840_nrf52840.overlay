@@ -16,3 +16,9 @@
 		};
 	};
 };
+
+&slot0_partition {
+	reg = <0x00030000 0x000c8000>;
+};
+
+/delete-node/ &slot1_partition;

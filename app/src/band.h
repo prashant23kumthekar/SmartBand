@@ -20,6 +20,12 @@ struct band_metrics {
 	bool hr_present;
 	bool hr_motion;
 	int battery_pct;
+	bool ppg_active;
+	uint16_t hrv_rmssd_deci;
+	uint16_t rr_deci;
+	uint8_t rhr_bpm;
+	int16_t skin_temp_centi;
+	bool skin_temp_present;
 };
 
 extern struct band_metrics band;

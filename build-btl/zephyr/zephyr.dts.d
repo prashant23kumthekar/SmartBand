@@ -1,5 +1,6 @@
 empty_file.o: /home/pk/git/SmartBand/zephyr/misc/empty_file.c \
- /home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts \
+ /home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_uf2.dts \
+ /home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_common.dts \
  /home/pk/git/SmartBand/zephyr/dts/arm/nordic/nrf52840_qiaa.dtsi \
  /home/pk/git/SmartBand/zephyr/dts/common/mem.h \
  /home/pk/git/SmartBand/zephyr/dts/arm/nordic/nrf52840.dtsi \
@@ -26,8 +27,8 @@ empty_file.o: /home/pk/git/SmartBand/zephyr/misc/empty_file.c \
  /home/pk/git/SmartBand/zephyr/dts/arm/nordic/override.dtsi \
  /home/pk/git/SmartBand/zephyr/include/zephyr/dt-bindings/adc/nrf-saadc.h \
  /home/pk/git/SmartBand/zephyr/include/zephyr/dt-bindings/regulator/nrf5x.h \
- /home/pk/git/SmartBand/zephyr/dts/vendor/nordic/nrf52840_partition.dtsi \
- /home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840-pinctrl.dtsi \
- /home/pk/git/SmartBand/zephyr/include/zephyr/dt-bindings/gpio/arduino-header-r3.h \
- /home/pk/git/SmartBand/btl/boards/nrf52840dk_nrf52840.overlay \
+ /home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840-pinctrl.dtsi \
+ /home/pk/git/SmartBand/zephyr/boards/common/usb/cdc_acm_serial.dtsi \
+ /home/pk/git/SmartBand/zephyr/dts/vendor/nordic/nrf52840_partition_uf2_sdv6.dtsi \
+ /home/pk/git/SmartBand/btl/boards/promicro_nrf52840_nrf52840_uf2.overlay \
  /home/pk/git/SmartBand/btl/app.overlay

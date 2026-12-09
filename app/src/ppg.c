@@ -1,12 +1,12 @@
 /*
  * SPDX-License-Identifier: Apache-2.0
  *
- * Seated heart-rate burst from the MAX30102 red LED.
- * The Zephyr MAX30101 driver owns the chip (same part id, red channel).
- * Samples taken while the IMU reports motion are kept and marked, not dropped.
+ * Heart-rate burst from the MAX30102 red LED. Quiet bursts last longer so
+ * RMSSD and envelope breathing rate can be estimated. Motion bursts stay short.
  */
 
 #include "band.h"
+#include "rest_vitals.h"
 
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
@@ -26,11 +26,16 @@
 #define PPG_FIRST_DELAY_MS  3000
 #define PPG_PERIOD_MS       (5 * 60 * 1000)
 #define PPG_BURST_MS        20000
+#define PPG_QUIET_BURST_MS  45000
 #define PPG_SETTLE_MS       1000
 #define PPG_MIN_INTERVAL_MS 333
 #define PPG_MAX_INTERVAL_MS 1500
 #define PPG_MIN_PEAKS       6
-#define PPG_MAX_INTERVALS   48
+#define PPG_MAX_INTERVALS   96
+#define PPG_ENV_DECIM       12
+#define PPG_ENV_MAX         400
+#define PPG_ENV_HZ_NUM      100
+#define PPG_ENV_HZ_DEN      12
 
 #if DT_HAS_COMPAT_STATUS_OKAY(maxim_max30101)
 
@@ -38,6 +43,8 @@ static const struct i2c_dt_spec ppg_i2c =
 	I2C_DT_SPEC_GET(DT_COMPAT_GET_ANY_STATUS_OKAY(maxim_max30101));
 static const struct device *const ppg_dev = DEVICE_DT_GET(
 	DT_COMPAT_GET_ANY_STATUS_OKAY(maxim_max30101));
+
+static int32_t env_series[PPG_ENV_MAX];
 
 static int ppg_mode(uint8_t mode)
 {
@@ -55,28 +62,15 @@ static int ppg_fifo_reset(void)
 	return ret;
 }
 
-static int interval_median(int *values, int count)
-{
-	for (int i = 1; i < count; i++) {
-		int v = values[i];
-		int j = i;
-
-		while (j > 0 && values[j - 1] > v) {
-			values[j] = values[j - 1];
-			j--;
-		}
-		values[j] = v;
-	}
-
-	return values[count / 2];
-}
-
-static int ppg_burst(void)
+static int ppg_burst(int burst_ms)
 {
 	int intervals[PPG_MAX_INTERVALS];
 	int n_intervals = 0;
 	int samples = 0;
 	int moving_samples = 0;
+	int n_env = 0;
+	int env_accum = 0;
+	int32_t env_sum = 0;
 	int32_t dc = 0;
 	int32_t prev_ac = 0;
 	int32_t env = 0;
@@ -98,7 +92,7 @@ static int ppg_burst(void)
 	k_msleep(PPG_SETTLE_MS);
 	start = k_uptime_get();
 
-	while ((k_uptime_get() - start) < PPG_BURST_MS) {
+	while ((k_uptime_get() - start) < burst_ms) {
 		uint8_t status = 0;
 		struct sensor_value red;
 		int32_t sample, ac;
@@ -139,6 +133,14 @@ static int ppg_burst(void)
 			env -= env / 64;
 		}
 
+		env_sum += sample;
+		env_accum++;
+		if (env_accum >= PPG_ENV_DECIM && n_env < PPG_ENV_MAX) {
+			env_series[n_env++] = env_sum / env_accum;
+			env_sum = 0;
+			env_accum = 0;
+		}
+
 		k_mutex_lock(&band.lock, K_FOREVER);
 		moving = band.moving;
 		k_mutex_unlock(&band.lock);
@@ -173,25 +175,39 @@ static int ppg_burst(void)
 		bool motion = samples > 0 && (moving_samples * 4) >= samples;
 		int bpm = 0;
 		bool present = false;
+		uint16_t hrv = 0;
+		uint16_t rr = 0;
+		uint8_t rhr = 0;
 
 		if (n_intervals >= PPG_MIN_PEAKS) {
-			int median = interval_median(intervals, n_intervals);
+			int median = rest_median_copy(intervals, n_intervals);
 
 			bpm = 60000 / median;
 			present = true;
+			if (!motion) {
+				hrv = rest_rmssd_deci(intervals, n_intervals);
+				rr = rest_rr_deci(env_series, n_env, PPG_ENV_HZ_NUM, PPG_ENV_HZ_DEN);
+				if (bpm > 0 && bpm < 256) {
+					rhr = (uint8_t)bpm;
+				}
+			}
 		}
 
 		k_mutex_lock(&band.lock, K_FOREVER);
 		band.hr_bpm = bpm;
 		band.hr_present = present;
 		band.hr_motion = motion;
+		band.hrv_rmssd_deci = hrv;
+		band.rr_deci = rr;
+		band.rhr_bpm = rhr;
 		k_mutex_unlock(&band.lock);
 
 		if (!present) {
 			printk("HR none after %d samples, %d peaks%s\n", samples, n_intervals,
 			       motion ? " (motion)" : "");
 		} else {
-			printk("HR %d bpm%s\n", bpm, motion ? " (motion)" : "");
+			printk("HR %d bpm hrv %u rr %u%s\n", bpm, hrv, rr,
+			       motion ? " (motion)" : "");
 		}
 	}
 
@@ -209,7 +225,6 @@ static void ppg_thread(void *p1, void *p2, void *p3)
 		return;
 	}
 
-	/* The driver leaves the red LED running. Hold it off between bursts. */
 	if (ppg_mode(PPG_MODE_SHDN) < 0) {
 		printk("PPG shutdown failed\n");
 		return;
@@ -219,7 +234,21 @@ static void ppg_thread(void *p1, void *p2, void *p3)
 	k_msleep(PPG_FIRST_DELAY_MS);
 
 	while (1) {
-		(void)ppg_burst();
+		bool moving;
+		int burst_ms;
+
+		k_mutex_lock(&band.lock, K_FOREVER);
+		moving = band.moving;
+		band.ppg_active = true;
+		k_mutex_unlock(&band.lock);
+
+		burst_ms = moving ? PPG_BURST_MS : PPG_QUIET_BURST_MS;
+		(void)ppg_burst(burst_ms);
+
+		k_mutex_lock(&band.lock, K_FOREVER);
+		band.ppg_active = false;
+		k_mutex_unlock(&band.lock);
+
 		k_msleep(PPG_PERIOD_MS);
 	}
 }

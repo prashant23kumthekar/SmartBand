@@ -1,0 +1,43 @@
+/*
+ * USB UF2 build of the BLE bootloader. Keep the SmartBand flash map
+ * (boot at 0x0, app at 0x30000), not the Adafruit application offset.
+ * Hold P1.13 to GND through reset to stay in DFU.
+ *
+ * Copy build/zephyr/zephyr.uf2 to the UF2 drive. ELF and HEX stay next
+ * to it for SWD.
+ */
+
+/ {
+	aliases {
+		sw0 = &dfu_button;
+	};
+
+	buttons {
+		compatible = "gpio-keys";
+
+		dfu_button: dfu_button {
+			gpios = <&gpio1 13 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "DFU";
+		};
+	};
+};
+
+/delete-node/ &reserved_partition_0;
+/delete-node/ &code_partition;
+
+&boot_partition {
+	reg = <0x00000000 0x00030000>;
+};
+
+&flash0 {
+	partitions {
+		slot0_partition: partition@30000 {
+			label = "image-0";
+			reg = <0x00030000 0x000c8000>;
+		};
+	};
+};
+
+&storage_partition {
+	reg = <0x000f8000 0x00008000>;
+};

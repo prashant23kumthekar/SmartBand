@@ -1,13 +1,16 @@
 # 0 "/home/pk/git/SmartBand/zephyr/misc/empty_file.c"
 # 0 "<built-in>"
 # 0 "<command-line>"
-# 1 "/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts" 1
+# 1 "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_uf2.dts" 1
 
 
 
 
 
 
+/dts-v1/;
+# 1 "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_common.dts" 1
+# 9 "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_common.dts"
 /dts-v1/;
 # 1 "/home/pk/git/SmartBand/zephyr/dts/arm/nordic/nrf52840_qiaa.dtsi" 1 3 4
 
@@ -750,55 +753,8 @@
   status = "disabled";
  };
 };
-# 9 "/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts" 2
-# 1 "/home/pk/git/SmartBand/zephyr/dts/vendor/nordic/nrf52840_partition.dtsi" 1 3 4
-
-
-
-
-
-
-/ {
- chosen {
-  zephyr,sram = &sram0;
-  zephyr,flash = &flash0;
-  zephyr,code-partition = &slot0_partition;
- };
-};
-
-&flash0 {
- partitions {
-  ranges;
-  #address-cells = <1>;
-  #size-cells = <1>;
-
-  boot_partition: partition@0 {
-   compatible = "zephyr,mapped-partition";
-   label = "mcuboot";
-   reg = <0x00000000 0x0000c000>;
-  };
-
-  slot0_partition: partition@c000 {
-   compatible = "zephyr,mapped-partition";
-   label = "image-0";
-   reg = <0x0000c000 0x00076000>;
-  };
-
-  slot1_partition: partition@82000 {
-   compatible = "zephyr,mapped-partition";
-   label = "image-1";
-   reg = <0x00082000 0x00076000>;
-  };
-# 48 "/home/pk/git/SmartBand/zephyr/dts/vendor/nordic/nrf52840_partition.dtsi" 3 4
-  storage_partition: partition@f8000 {
-   compatible = "zephyr,mapped-partition";
-   label = "storage";
-   reg = <0x000f8000 0x00008000>;
-  };
- };
-};
-# 10 "/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts" 2
-# 1 "/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840-pinctrl.dtsi" 1
+# 11 "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_common.dts" 2
+# 1 "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840-pinctrl.dtsi" 1
 
 
 
@@ -807,367 +763,139 @@
 &pinctrl {
  uart0_default: uart0_default {
   group1 {
-   psels = <((((((0) * 32U) + (6)) & 0x1FFU) << 0U) | ((0U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (5)) & 0x1FFU) << 0U) | ((2U & 0xFFU) << 24U))>;
-  };
-
-  group2 {
-   psels = <((((((0) * 32U) + (8)) & 0x1FFU) << 0U) | ((1U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (7)) & 0x1FFU) << 0U) | ((3U & 0xFFU) << 24U))>;
-   bias-pull-up;
+   psels = <((((((0) * 32U) + (9)) & 0x1FFU) << 0U) | ((0U & 0xFFU) << 24U))>,
+    <((((((0) * 32U) + (10)) & 0x1FFU) << 0U) | ((1U & 0xFFU) << 24U))>;
   };
  };
 
  uart0_sleep: uart0_sleep {
   group1 {
-   psels = <((((((0) * 32U) + (8)) & 0x1FFU) << 0U) | ((1U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (5)) & 0x1FFU) << 0U) | ((2U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (7)) & 0x1FFU) << 0U) | ((3U & 0xFFU) << 24U))>;
-   low-power-enable;
-  };
-
-  group2 {
-   psels = <((((((0) * 32U) + (6)) & 0x1FFU) << 0U) | ((0U & 0xFFU) << 24U))>;
-   low-power-enable;
-   bias-pull-up;
-  };
- };
-
- uart1_default: uart1_default {
-  group1 {
-   psels = <((((((1) * 32U) + (1)) & 0x1FFU) << 0U) | ((1U & 0xFFU) << 24U))>;
-   bias-pull-up;
-  };
-
-  group2 {
-   psels = <((((((1) * 32U) + (2)) & 0x1FFU) << 0U) | ((0U & 0xFFU) << 24U))>;
-  };
- };
-
- uart1_sleep: uart1_sleep {
-  group1 {
-   psels = <((((((1) * 32U) + (1)) & 0x1FFU) << 0U) | ((1U & 0xFFU) << 24U))>,
-    <((((((1) * 32U) + (2)) & 0x1FFU) << 0U) | ((0U & 0xFFU) << 24U))>;
+   psels = <((((((0) * 32U) + (9)) & 0x1FFU) << 0U) | ((0U & 0xFFU) << 24U))>,
+    <((((((0) * 32U) + (10)) & 0x1FFU) << 0U) | ((1U & 0xFFU) << 24U))>;
    low-power-enable;
   };
  };
 
  i2c0_default: i2c0_default {
   group1 {
-   psels = <((((((0) * 32U) + (26)) & 0x1FFU) << 0U) | ((12U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (27)) & 0x1FFU) << 0U) | ((11U & 0xFFU) << 24U))>;
+   psels = <((((((1) * 32U) + (0)) & 0x1FFU) << 0U) | ((12U & 0xFFU) << 24U))>,
+    <((((((0) * 32U) + (11)) & 0x1FFU) << 0U) | ((11U & 0xFFU) << 24U))>;
   };
  };
 
  i2c0_sleep: i2c0_sleep {
   group1 {
-   psels = <((((((0) * 32U) + (26)) & 0x1FFU) << 0U) | ((12U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (27)) & 0x1FFU) << 0U) | ((11U & 0xFFU) << 24U))>;
+   psels = <((((((1) * 32U) + (0)) & 0x1FFU) << 0U) | ((12U & 0xFFU) << 24U))>,
+    <((((((0) * 32U) + (11)) & 0x1FFU) << 0U) | ((11U & 0xFFU) << 24U))>;
    low-power-enable;
   };
  };
 
  i2c1_default: i2c1_default {
   group1 {
-   psels = <((((((0) * 32U) + (30)) & 0x1FFU) << 0U) | ((12U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (31)) & 0x1FFU) << 0U) | ((11U & 0xFFU) << 24U))>;
+   psels = <((((((1) * 32U) + (4)) & 0x1FFU) << 0U) | ((12U & 0xFFU) << 24U))>,
+    <((((((1) * 32U) + (6)) & 0x1FFU) << 0U) | ((11U & 0xFFU) << 24U))>;
   };
  };
 
  i2c1_sleep: i2c1_sleep {
   group1 {
-   psels = <((((((0) * 32U) + (30)) & 0x1FFU) << 0U) | ((12U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (31)) & 0x1FFU) << 0U) | ((11U & 0xFFU) << 24U))>;
-   low-power-enable;
-  };
- };
-
- pwm0_default: pwm0_default {
-  group1 {
-   psels = <((((((0) * 32U) + (13)) & 0x1FFU) << 0U) | ((22U & 0xFFU) << 24U))>;
-   nordic,invert;
-  };
- };
-
- pwm0_sleep: pwm0_sleep {
-  group1 {
-   psels = <((((((0) * 32U) + (13)) & 0x1FFU) << 0U) | ((22U & 0xFFU) << 24U))>;
-   low-power-enable;
-  };
- };
-
- spi0_default: spi0_default {
-  group1 {
-   psels = <((((((0) * 32U) + (27)) & 0x1FFU) << 0U) | ((4U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (26)) & 0x1FFU) << 0U) | ((5U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (29)) & 0x1FFU) << 0U) | ((6U & 0xFFU) << 24U))>;
-  };
- };
-
- spi0_sleep: spi0_sleep {
-  group1 {
-   psels = <((((((0) * 32U) + (27)) & 0x1FFU) << 0U) | ((4U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (26)) & 0x1FFU) << 0U) | ((5U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (29)) & 0x1FFU) << 0U) | ((6U & 0xFFU) << 24U))>;
-   low-power-enable;
-  };
- };
-
- spi1_default: spi1_default {
-  group1 {
-   psels = <((((((0) * 32U) + (31)) & 0x1FFU) << 0U) | ((4U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (30)) & 0x1FFU) << 0U) | ((5U & 0xFFU) << 24U))>,
-    <((((((1) * 32U) + (8)) & 0x1FFU) << 0U) | ((6U & 0xFFU) << 24U))>;
-  };
- };
-
- spi1_sleep: spi1_sleep {
-  group1 {
-   psels = <((((((0) * 32U) + (31)) & 0x1FFU) << 0U) | ((4U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (30)) & 0x1FFU) << 0U) | ((5U & 0xFFU) << 24U))>,
-    <((((((1) * 32U) + (8)) & 0x1FFU) << 0U) | ((6U & 0xFFU) << 24U))>;
+   psels = <((((((1) * 32U) + (4)) & 0x1FFU) << 0U) | ((12U & 0xFFU) << 24U))>,
+    <((((((1) * 32U) + (6)) & 0x1FFU) << 0U) | ((11U & 0xFFU) << 24U))>;
    low-power-enable;
   };
  };
 
  spi2_default: spi2_default {
   group1 {
-   psels = <((((((0) * 32U) + (19)) & 0x1FFU) << 0U) | ((4U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (20)) & 0x1FFU) << 0U) | ((5U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (21)) & 0x1FFU) << 0U) | ((6U & 0xFFU) << 24U))>;
+   psels = <((((((1) * 32U) + (1)) & 0x1FFU) << 0U) | ((4U & 0xFFU) << 24U))>,
+    <((((((1) * 32U) + (2)) & 0x1FFU) << 0U) | ((5U & 0xFFU) << 24U))>,
+    <((((((1) * 32U) + (7)) & 0x1FFU) << 0U) | ((6U & 0xFFU) << 24U))>;
   };
  };
 
  spi2_sleep: spi2_sleep {
   group1 {
-   psels = <((((((0) * 32U) + (19)) & 0x1FFU) << 0U) | ((4U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (20)) & 0x1FFU) << 0U) | ((5U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (21)) & 0x1FFU) << 0U) | ((6U & 0xFFU) << 24U))>;
+   psels = <((((((1) * 32U) + (1)) & 0x1FFU) << 0U) | ((4U & 0xFFU) << 24U))>,
+    <((((((1) * 32U) + (2)) & 0x1FFU) << 0U) | ((5U & 0xFFU) << 24U))>,
+    <((((((1) * 32U) + (7)) & 0x1FFU) << 0U) | ((6U & 0xFFU) << 24U))>;
    low-power-enable;
   };
  };
 
- qspi_default: qspi_default {
+ pwm0_default: pwm0_default {
   group1 {
-   psels = <((((((0) * 32U) + (19)) & 0x1FFU) << 0U) | ((29U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (20)) & 0x1FFU) << 0U) | ((31U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (21)) & 0x1FFU) << 0U) | ((32U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (22)) & 0x1FFU) << 0U) | ((33U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (23)) & 0x1FFU) << 0U) | ((34U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (17)) & 0x1FFU) << 0U) | ((30U & 0xFFU) << 24U))>;
-   nordic,drive-mode = <3U>;
+   psels = <((((((0) * 32U) + (15)) & 0x1FFU) << 0U) | ((22U & 0xFFU) << 24U))>;
   };
  };
 
- qspi_sleep: qspi_sleep {
+ pwm0_sleep: pwm0_sleep {
   group1 {
-   psels = <((((((0) * 32U) + (19)) & 0x1FFU) << 0U) | ((29U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (20)) & 0x1FFU) << 0U) | ((31U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (21)) & 0x1FFU) << 0U) | ((32U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (22)) & 0x1FFU) << 0U) | ((33U & 0xFFU) << 24U))>,
-    <((((((0) * 32U) + (23)) & 0x1FFU) << 0U) | ((34U & 0xFFU) << 24U))>;
-   low-power-enable;
-  };
-
-  group2 {
-   psels = <((((((0) * 32U) + (17)) & 0x1FFU) << 0U) | ((30U & 0xFFU) << 24U))>;
-   low-power-enable;
-   bias-pull-up;
-  };
- };
-
- spi3_default: spi3_default {
-  group1 {
-   psels = <((((((1) * 32U) + (15)) & 0x1FFU) << 0U) | ((4U & 0xFFU) << 24U))>,
-    <((((((1) * 32U) + (14)) & 0x1FFU) << 0U) | ((6U & 0xFFU) << 24U))>,
-    <((((((1) * 32U) + (13)) & 0x1FFU) << 0U) | ((5U & 0xFFU) << 24U))>;
-   nordic,drive-mode = <3U>;
-  };
- };
-
- spi3_sleep: spi3_sleep {
-  group1 {
-   psels = <((((((1) * 32U) + (15)) & 0x1FFU) << 0U) | ((4U & 0xFFU) << 24U))>,
-    <((((((1) * 32U) + (14)) & 0x1FFU) << 0U) | ((6U & 0xFFU) << 24U))>,
-    <((((((1) * 32U) + (13)) & 0x1FFU) << 0U) | ((5U & 0xFFU) << 24U))>;
+   psels = <((((((0) * 32U) + (15)) & 0x1FFU) << 0U) | ((22U & 0xFFU) << 24U))>;
    low-power-enable;
   };
  };
 };
-# 11 "/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts" 2
-# 1 "/home/pk/git/SmartBand/zephyr/include/zephyr/dt-bindings/gpio/arduino-header-r3.h" 1 3 4
-# 12 "/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts" 2
+# 12 "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_common.dts" 2
 
 
 / {
- model = "Nordic nRF52840 DK NRF52840";
- compatible = "nordic,nrf52840-dk-nrf52840";
+ model = "Pro Micro nRF52840";
+ compatible = "others,promicro-nrf52840";
 
  chosen {
-  zephyr,console = &uart0;
-  zephyr,shell-uart = &uart0;
-  zephyr,uart-mcumgr = &uart0;
-  zephyr,bt-mon-uart = &uart0;
-  zephyr,bt-c2h-uart = &uart0;
+  zephyr,sram = &sram0;
+  zephyr,flash = &flash0;
   zephyr,ieee802154 = &ieee802154;
-  zephyr,boot-mode = &boot_mode0;
  };
 
  leds {
   compatible = "gpio-leds";
 
   led0: led_0 {
-   gpios = <&gpio0 13 (1 << 0)>;
-   label = "Green LED 0";
-  };
-
-  led1: led_1 {
-   gpios = <&gpio0 14 (1 << 0)>;
-   label = "Green LED 1";
-  };
-
-  led2: led_2 {
-   gpios = <&gpio0 15 (1 << 0)>;
-   label = "Green LED 2";
-  };
-
-  led3: led_3 {
-   gpios = <&gpio0 16 (1 << 0)>;
-   label = "Green LED 3";
+   gpios = <&gpio0 15 (0 << 0)>;
+   label = "Red LED";
   };
  };
 
  pwmleds {
   compatible = "pwm-leds";
 
-  pwm_led0: pwm_led_0 {
+  red_pwm_led: led_pwm_0 {
    pwms = <&pwm0 0 (((20) * 1000UL) * 1000UL) (1 << 0)>;
+   label = "Red PWM LED";
   };
  };
-
- buttons {
-  compatible = "gpio-keys";
-
-  button0: button_0 {
-   gpios = <&gpio0 11 ((1 << 4) | (1 << 0))>;
-   label = "Push button switch 0";
-   zephyr,code = <11>;
-  };
-
-  button1: button_1 {
-   gpios = <&gpio0 12 ((1 << 4) | (1 << 0))>;
-   label = "Push button switch 1";
-   zephyr,code = <2>;
-  };
-
-  button2: button_2 {
-   gpios = <&gpio0 24 ((1 << 4) | (1 << 0))>;
-   label = "Push button switch 2";
-   zephyr,code = <3>;
-  };
-
-  button3: button_3 {
-   gpios = <&gpio0 25 ((1 << 4) | (1 << 0))>;
-   label = "Push button switch 3";
-   zephyr,code = <4>;
-  };
- };
-
- arduino_header: connector {
-  compatible = "arduino-header-r3";
-  #gpio-cells = <2>;
-  gpio-map-mask = <0xffffffff 0xffffffc0>;
-  gpio-map-pass-thru = <0 0x3f>;
-  gpio-map = <0 0 &gpio0 3 0>,
-      <1 0 &gpio0 4 0>,
-      <2 0 &gpio0 28 0>,
-      <3 0 &gpio0 29 0>,
-      <4 0 &gpio0 30 0>,
-      <5 0 &gpio0 31 0>,
-      <6 0 &gpio1 1 0>,
-      <7 0 &gpio1 2 0>,
-      <8 0 &gpio1 3 0>,
-      <9 0 &gpio1 4 0>,
-      <10 0 &gpio1 5 0>,
-      <11 0 &gpio1 6 0>,
-      <12 0 &gpio1 7 0>,
-      <13 0 &gpio1 8 0>,
-      <14 0 &gpio1 10 0>,
-      <15 0 &gpio1 11 0>,
-      <16 0 &gpio1 12 0>,
-      <17 0 &gpio1 13 0>,
-      <18 0 &gpio1 14 0>,
-      <19 0 &gpio1 15 0>,
-      <20 0 &gpio0 26 0>,
-      <21 0 &gpio0 27 0>;
- };
-
- arduino_adc: analog-connector {
-  compatible = "arduino,uno-adc";
-  #io-channel-cells = <1>;
-  io-channel-map = <0 &adc 1>,
-     <1 &adc 2>,
-     <2 &adc 4>,
-     <3 &adc 5>,
-     <4 &adc 6>,
-     <5 &adc 7>;
- };
-
 
  aliases {
   led0 = &led0;
-  led1 = &led1;
-  led2 = &led2;
-  led3 = &led3;
-  pwm-led0 = &pwm_led0;
-  sw0 = &button0;
-  sw1 = &button1;
-  sw2 = &button2;
-  sw3 = &button3;
-  mcuboot-button0 = &button0;
+  pwm-led0 = &red_pwm_led;
+  red-pwm-led = &red_pwm_led;
   mcuboot-led0 = &led0;
+  spi = &spi2;
   watchdog0 = &wdt0;
  };
-};
-
-&reg0 {
- status = "okay";
-};
-
-&reg1 {
- regulator-initial-mode = <1>;
 };
 
 &adc {
  status = "okay";
 };
 
-&uicr {
- gpio-as-nreset;
-};
-
 &gpiote {
  status = "okay";
 };
 
-&nfct {
- status = "okay";
+&uicr {
+ nfct-pins-as-gpios;
+ gpio-as-nreset;
 };
 
 &gpio0 {
  status = "okay";
- gpio-reserved-ranges = <0 2>, <6 1>, <8 3>, <17 7>;
- gpio-line-names = "XL1", "XL2", "AREF", "A0", "A1", "RTS", "TXD",
-     "CTS", "RXD", "NFC1", "NFC2", "BUTTON1", "BUTTON2", "LED1",
-     "LED2", "LED3", "LED4", "QSPI CS", "RESET", "QSPI CLK",
-     "QSPI DIO0", "QSPI DIO1", "QSPI DIO2", "QSPI DIO3", "BUTTON3",
-     "BUTTON4", "SDA", "SCL", "A2", "A3", "A4", "A5";
 };
 
 &gpio1 {
  status = "okay";
- gpio-line-names = "", "D0", "D1", "D2", "D3", "D4", "D5", "D6",
-     "D7", "", "D8", "D9", "D10", "D11", "D12", "D13";
 };
 
 &uart0 {
@@ -1179,14 +907,7 @@
  pinctrl-names = "default", "sleep";
 };
 
-arduino_serial: &uart1 {
- current-speed = <115200>;
- pinctrl-0 = <&uart1_default>;
- pinctrl-1 = <&uart1_sleep>;
- pinctrl-names = "default", "sleep";
-};
-
-arduino_i2c: &i2c0 {
+&i2c0 {
  compatible = "nordic,nrf-twi";
  status = "okay";
  pinctrl-0 = <&i2c0_default>;
@@ -1196,8 +917,7 @@ arduino_i2c: &i2c0 {
 
 &i2c1 {
  compatible = "nordic,nrf-twi";
-
-
+ status = "okay";
  pinctrl-0 = <&i2c1_default>;
  pinctrl-1 = <&i2c1_sleep>;
  pinctrl-names = "default", "sleep";
@@ -1210,62 +930,11 @@ arduino_i2c: &i2c0 {
  pinctrl-names = "default", "sleep";
 };
 
-&spi0 {
- compatible = "nordic,nrf-spi";
-
-
- pinctrl-0 = <&spi0_default>;
- pinctrl-1 = <&spi0_sleep>;
- pinctrl-names = "default", "sleep";
-};
-
-&spi1 {
- compatible = "nordic,nrf-spi";
- status = "okay";
- pinctrl-0 = <&spi1_default>;
- pinctrl-1 = <&spi1_sleep>;
- pinctrl-names = "default", "sleep";
-};
-
 &spi2 {
  compatible = "nordic,nrf-spi";
- status = "disabled";
+ status = "okay";
  pinctrl-0 = <&spi2_default>;
  pinctrl-1 = <&spi2_sleep>;
- pinctrl-names = "default", "sleep";
-};
-
-&qspi {
- status = "okay";
- pinctrl-0 = <&qspi_default>;
- pinctrl-1 = <&qspi_sleep>;
- pinctrl-names = "default", "sleep";
-
- mx25r64: mx25r6435f@0 {
-  compatible = "nordic,qspi-nor";
-  reg = <0>;
-
-  writeoc = "pp4io";
-
-  readoc = "read4io";
-  sck-frequency = <8000000>;
-  jedec-id = [c2 28 17];
-  sfdp-bfp = [e5 20 f1 ff ff ff ff 03 44 eb 08 6b 08 3b 04 bb
-       ee ff ff ff ff ff 00 ff ff ff 00 ff 0c 20 0f 52
-       10 d8 00 ff 23 72 f5 00 82 ed 04 cc 44 83 68 44
-       30 b0 30 b0 f7 c4 d5 5c 00 be 29 ff f0 d0 ff ff];
-  size = <67108864>;
-  has-dpd;
-  t-enter-dpd = <10000>;
-  t-exit-dpd = <35000>;
- };
-};
-
-arduino_spi: &spi3 {
- status = "okay";
- cs-gpios = <&arduino_header 16 (1 << 0)>;
- pinctrl-0 = <&spi3_default>;
- pinctrl-1 = <&spi3_sleep>;
  pinctrl-names = "default", "sleep";
 };
 
@@ -1274,21 +943,116 @@ arduino_spi: &spi3 {
 };
 
 zephyr_udc0: &usbd {
- compatible = "nordic,nrf-usbd";
  status = "okay";
 };
+# 1 "/home/pk/git/SmartBand/zephyr/boards/common/usb/cdc_acm_serial.dtsi" 1 3 4
 
-&gpregret1 {
- status = "okay";
 
- boot_mode0: boot_mode@0 {
-  compatible = "zephyr,retention";
-  status = "okay";
-  reg = <0x0 0x1>;
+
+
+
+
+/ {
+ chosen {
+  zephyr,console = &board_cdc_acm_uart;
+  zephyr,shell-uart = &board_cdc_acm_uart;
+  zephyr,uart-mcumgr = &board_cdc_acm_uart;
+  zephyr,bt-mon-uart = &board_cdc_acm_uart;
+  zephyr,bt-c2h-uart = &board_cdc_acm_uart;
  };
 };
+
+&zephyr_udc0 {
+ board_cdc_acm_uart: board_cdc_acm_uart {
+  compatible = "zephyr,cdc-acm-uart";
+ };
+};
+# 121 "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_common.dts" 2
+# 9 "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_uf2.dts" 2
+# 1 "/home/pk/git/SmartBand/zephyr/dts/vendor/nordic/nrf52840_partition_uf2_sdv6.dtsi" 1 3 4
+
+
+
+
+
+
+
+/ {
+ chosen {
+  zephyr,sram = &sram0;
+  zephyr,flash = &flash0;
+  zephyr,code-partition = &code_partition;
+ };
+};
+
+&flash0 {
+# 28 "/home/pk/git/SmartBand/zephyr/dts/vendor/nordic/nrf52840_partition_uf2_sdv6.dtsi" 3 4
+ partitions {
+  compatible = "fixed-partitions";
+  #address-cells = <1>;
+  #size-cells = <1>;
+
+  reserved_partition_0: partition@0 {
+   label = "SoftDevice";
+   read-only;
+   reg = <0x00000000 0x00026000>;
+  };
+
+  code_partition: partition@26000 {
+   label = "Application";
+   reg = <0x00026000 0x000c6000>;
+  };
+
+  storage_partition: partition@ec000 {
+   label = "Storage";
+   reg = <0x000ec000 0x00008000>;
+  };
+
+  boot_partition: partition@f4000 {
+   label = "UF2";
+   read-only;
+   reg = <0x000f4000 0x0000c000>;
+  };
+ };
+};
+# 10 "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_uf2.dts" 2
 # 0 "<command-line>" 2
-# 1 "/home/pk/git/SmartBand/btl/boards/nrf52840dk_nrf52840.overlay" 1
+# 1 "/home/pk/git/SmartBand/btl/boards/promicro_nrf52840_nrf52840_uf2.overlay" 1
+# 10 "/home/pk/git/SmartBand/btl/boards/promicro_nrf52840_nrf52840_uf2.overlay"
+/ {
+ aliases {
+  sw0 = &dfu_button;
+ };
+
+ buttons {
+  compatible = "gpio-keys";
+
+  dfu_button: dfu_button {
+   gpios = <&gpio1 13 ((1 << 4) | (1 << 0))>;
+   label = "DFU";
+  };
+ };
+};
+
+/delete-node/ &reserved_partition_0;
+/delete-node/ &code_partition;
+
+&boot_partition {
+ reg = <0x00000000 0x00030000>;
+};
+
+&flash0 {
+ partitions {
+  slot0_partition: partition@30000 {
+   label = "image-0";
+   reg = <0x00030000 0x000c8000>;
+  };
+ };
+};
+
+&storage_partition {
+ reg = <0x000f8000 0x00008000>;
+};
 # 0 "<command-line>" 2
 # 1 "/home/pk/git/SmartBand/btl/app.overlay" 1
 
@@ -1312,11 +1076,5 @@ zephyr_udc0: &usbd {
 &boot_partition {
  reg = <0x00000000 0x00030000>;
 };
-
-&slot0_partition {
- reg = <0x00030000 0x000c8000>;
-};
-
-/delete-node/ &slot1_partition;
 # 0 "<command-line>" 2
 # 1 "/home/pk/git/SmartBand/zephyr/misc/empty_file.c"

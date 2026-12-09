@@ -21,6 +21,15 @@ void main() {
     expect(parseBattery(Uint8List.fromList([255])), isNull);
   });
 
+  test('rest vitals are little-endian scaled integers', () {
+    expect(parseHrvRmssdMs(Uint8List.fromList([0xA7, 0x01])), 42.3);
+    expect(parseHrvRmssdMs(Uint8List.fromList([0, 0])), isNull);
+    expect(parseRespiratoryRate(Uint8List.fromList([142, 0])), 14.2);
+    expect(parseRhr(Uint8List.fromList([54])), 54);
+    expect(parseRhr(Uint8List.fromList([0])), isNull);
+    expect(parseSkinTempC(Uint8List.fromList([0x7F, 0x0C])), closeTo(31.99, 0.01));
+  });
+
   test('short and long UUIDs compare equal', () {
     expect(
       canonicalUuid('2A37'),

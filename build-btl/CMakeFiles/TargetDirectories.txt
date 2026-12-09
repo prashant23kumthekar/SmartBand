@@ -102,8 +102,6 @@
 /home/pk/git/SmartBand/build-btl/zephyr/soc/soc/nrf52840/common/CMakeFiles/rebuild_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/boards/CMakeFiles/edit_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/boards/CMakeFiles/rebuild_cache.dir
-/home/pk/git/SmartBand/build-btl/zephyr/boards/nordic/nrf52840dk/CMakeFiles/edit_cache.dir
-/home/pk/git/SmartBand/build-btl/zephyr/boards/nordic/nrf52840dk/CMakeFiles/rebuild_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/boards/shields/CMakeFiles/edit_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/boards/shields/CMakeFiles/rebuild_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/subsys/CMakeFiles/edit_cache.dir
@@ -165,6 +163,11 @@
 /home/pk/git/SmartBand/build-btl/zephyr/subsys/tracing/CMakeFiles/rebuild_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/subsys/usb/CMakeFiles/edit_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/subsys/usb/CMakeFiles/rebuild_cache.dir
+/home/pk/git/SmartBand/build-btl/zephyr/subsys/usb/device_next/CMakeFiles/subsys__usb__device_next.dir
+/home/pk/git/SmartBand/build-btl/zephyr/subsys/usb/device_next/CMakeFiles/edit_cache.dir
+/home/pk/git/SmartBand/build-btl/zephyr/subsys/usb/device_next/CMakeFiles/rebuild_cache.dir
+/home/pk/git/SmartBand/build-btl/zephyr/subsys/usb/device_next/app/CMakeFiles/edit_cache.dir
+/home/pk/git/SmartBand/build-btl/zephyr/subsys/usb/device_next/app/CMakeFiles/rebuild_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/subsys/usb/common/CMakeFiles/edit_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/subsys/usb/common/CMakeFiles/rebuild_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/subsys/bluetooth/CMakeFiles/edit_cache.dir
@@ -205,10 +208,15 @@
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/pcie/CMakeFiles/rebuild_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/usb/CMakeFiles/edit_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/usb/CMakeFiles/rebuild_cache.dir
+/home/pk/git/SmartBand/build-btl/zephyr/drivers/usb/udc/CMakeFiles/drivers__usb__udc.dir
+/home/pk/git/SmartBand/build-btl/zephyr/drivers/usb/udc/CMakeFiles/edit_cache.dir
+/home/pk/git/SmartBand/build-btl/zephyr/drivers/usb/udc/CMakeFiles/rebuild_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/usb/common/CMakeFiles/edit_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/usb/common/CMakeFiles/rebuild_cache.dir
+/home/pk/git/SmartBand/build-btl/zephyr/drivers/usb/common/buf/CMakeFiles/drivers__usb__common__buf.dir
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/usb/common/buf/CMakeFiles/edit_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/usb/common/buf/CMakeFiles/rebuild_cache.dir
+/home/pk/git/SmartBand/build-btl/zephyr/drivers/usb/common/nrf_usbd_common/CMakeFiles/drivers__usb__common__nrf_usbd_common.dir
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/usb/common/nrf_usbd_common/CMakeFiles/edit_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/usb/common/nrf_usbd_common/CMakeFiles/rebuild_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/usb_c/CMakeFiles/edit_cache.dir
@@ -233,6 +241,9 @@
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/gpio/CMakeFiles/edit_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/gpio/CMakeFiles/rebuild_cache.dir
+/home/pk/git/SmartBand/build-btl/zephyr/drivers/hwinfo/CMakeFiles/drivers__hwinfo.dir
+/home/pk/git/SmartBand/build-btl/zephyr/drivers/hwinfo/CMakeFiles/edit_cache.dir
+/home/pk/git/SmartBand/build-btl/zephyr/drivers/hwinfo/CMakeFiles/rebuild_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/pinctrl/CMakeFiles/edit_cache.dir
 /home/pk/git/SmartBand/build-btl/zephyr/drivers/pinctrl/CMakeFiles/rebuild_cache.dir

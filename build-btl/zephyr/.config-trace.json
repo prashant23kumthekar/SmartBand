@@ -1,27 +1,5 @@
 [
   [
-    "CONFIG_DT_HAS_ARDUINO_UNO_ADC_ENABLED",
-    "n",
-    "bool",
-    "y",
-    "default",
-    [
-      "/home/pk/git/SmartBand/build-btl/Kconfig/Kconfig.dts",
-      1063
-    ]
-  ],
-  [
-    "CONFIG_DT_HAS_ARDUINO_HEADER_R3_ENABLED",
-    "n",
-    "bool",
-    "y",
-    "default",
-    [
-      "/home/pk/git/SmartBand/build-btl/Kconfig/Kconfig.dts",
-      1073
-    ]
-  ],
-  [
     "CONFIG_DT_HAS_ARM_ARMV7M_ITM_ENABLED",
     "n",
     "bool",
@@ -52,6 +30,17 @@
     [
       "/home/pk/git/SmartBand/build-btl/Kconfig/Kconfig.dts",
       1523
+    ]
+  ],
+  [
+    "CONFIG_DT_HAS_FIXED_PARTITIONS_ENABLED",
+    "n",
+    "bool",
+    "y",
+    "default",
+    [
+      "/home/pk/git/SmartBand/build-btl/Kconfig/Kconfig.dts",
+      2978
     ]
   ],
   [
@@ -209,17 +198,6 @@
     ]
   ],
   [
-    "CONFIG_DT_HAS_NORDIC_NRF_NFCT_ENABLED",
-    "n",
-    "bool",
-    "y",
-    "default",
-    [
-      "/home/pk/git/SmartBand/build-btl/Kconfig/Kconfig.dts",
-      6458
-    ]
-  ],
-  [
     "CONFIG_DT_HAS_NORDIC_NRF_PINCTRL_ENABLED",
     "n",
     "bool",
@@ -264,17 +242,6 @@
     ]
   ],
   [
-    "CONFIG_DT_HAS_NORDIC_NRF_QSPI_ENABLED",
-    "n",
-    "bool",
-    "y",
-    "default",
-    [
-      "/home/pk/git/SmartBand/build-btl/Kconfig/Kconfig.dts",
-      6508
-    ]
-  ],
-  [
     "CONFIG_DT_HAS_NORDIC_NRF_RADIO_ENABLED",
     "n",
     "bool",
@@ -316,17 +283,6 @@
     [
       "/home/pk/git/SmartBand/build-btl/Kconfig/Kconfig.dts",
       6548
-    ]
-  ],
-  [
-    "CONFIG_DT_HAS_NORDIC_NRF_SPIM_ENABLED",
-    "n",
-    "bool",
-    "y",
-    "default",
-    [
-      "/home/pk/git/SmartBand/build-btl/Kconfig/Kconfig.dts",
-      6553
     ]
   ],
   [
@@ -429,17 +385,6 @@
     ]
   ],
   [
-    "CONFIG_DT_HAS_NORDIC_NRF52X_REGULATOR_HV_ENABLED",
-    "n",
-    "bool",
-    "y",
-    "default",
-    [
-      "/home/pk/git/SmartBand/build-btl/Kconfig/Kconfig.dts",
-      6723
-    ]
-  ],
-  [
     "CONFIG_DT_HAS_NORDIC_NRF5X_REGULATOR_ENABLED",
     "n",
     "bool",
@@ -448,17 +393,6 @@
     [
       "/home/pk/git/SmartBand/build-btl/Kconfig/Kconfig.dts",
       6783
-    ]
-  ],
-  [
-    "CONFIG_DT_HAS_NORDIC_QSPI_NOR_ENABLED",
-    "n",
-    "bool",
-    "y",
-    "default",
-    [
-      "/home/pk/git/SmartBand/build-btl/Kconfig/Kconfig.dts",
-      6888
     ]
   ],
   [
@@ -495,25 +429,14 @@
     ]
   ],
   [
-    "CONFIG_DT_HAS_ZEPHYR_MAPPED_PARTITION_ENABLED",
+    "CONFIG_DT_HAS_ZEPHYR_CDC_ACM_UART_ENABLED",
     "n",
     "bool",
     "y",
     "default",
     [
       "/home/pk/git/SmartBand/build-btl/Kconfig/Kconfig.dts",
-      16378
-    ]
-  ],
-  [
-    "CONFIG_DT_HAS_ZEPHYR_RETENTION_ENABLED",
-    "n",
-    "bool",
-    "y",
-    "default",
-    [
-      "/home/pk/git/SmartBand/build-btl/Kconfig/Kconfig.dts",
-      16558
+      16113
     ]
   ],
   [
@@ -540,7 +463,7 @@
     "assign",
     [
       "/home/pk/git/SmartBand/btl/prj.conf",
-      19
+      24
     ]
   ],
   [
@@ -600,7 +523,7 @@
     "assign",
     [
       "/home/pk/git/SmartBand/btl/prj.conf",
-      20
+      25
     ]
   ],
   [
@@ -629,8 +552,8 @@
     "y",
     "assign",
     [
-      "/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840_defconfig",
-      10
+      "/home/pk/git/SmartBand/btl/prj.conf",
+      6
     ]
   ],
   [
@@ -669,9 +592,11 @@
     "CONFIG_UART_INTERRUPT_DRIVEN",
     "y",
     "bool",
-    null,
-    "unset",
-    null
+    "y",
+    "select",
+    [
+      "USBD_CDC_ACM_CLASS && SERIAL && DT_HAS_ZEPHYR_CDC_ACM_UART_ENABLED && USB_DEVICE_STACK_NEXT"
+    ]
   ],
   [
     "CONFIG_GPIO_HOGS",
@@ -693,25 +618,77 @@
     ]
   ],
   [
-    "CONFIG_HW_STACK_PROTECTION",
+    "CONFIG_BOARD_REQUIRES_SERIAL_BACKEND_CDC_ACM",
+    "n",
+    "bool",
+    "y",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/boards/common/usb/Kconfig.cdc_acm_serial.defconfig",
+      6
+    ]
+  ],
+  [
+    "CONFIG_CONSOLE",
+    "y",
+    "bool",
+    "y",
+    "assign",
+    [
+      "/home/pk/git/SmartBand/btl/prj.conf",
+      7
+    ]
+  ],
+  [
+    "CONFIG_UART_CONSOLE",
+    "y",
+    "bool",
+    "y",
+    "assign",
+    [
+      "/home/pk/git/SmartBand/btl/prj.conf",
+      8
+    ]
+  ],
+  [
+    "CONFIG_UART_LINE_CTRL",
+    "y",
+    "bool",
+    null,
+    "unset",
+    null
+  ],
+  [
+    "CONFIG_USB_DEVICE_STACK_NEXT",
     "y",
     "bool",
     "y",
     "default",
     [
-      "/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/Kconfig.defconfig",
-      9
+      "/home/pk/git/SmartBand/zephyr/boards/common/usb/Kconfig.cdc_acm_serial.defconfig",
+      27
     ]
   ],
   [
-    "CONFIG_NORDIC_QSPI_NOR_FLASH_LAYOUT_PAGE_SIZE",
+    "CONFIG_CDC_ACM_SERIAL_INITIALIZE_AT_BOOT",
     "y",
-    "int",
-    "65536",
+    "bool",
+    "y",
     "default",
     [
-      "/home/pk/git/SmartBand/zephyr/drivers/flash/Kconfig.nordic_qspi_nor",
-      27
+      "/home/pk/git/SmartBand/zephyr/boards/common/usb/Kconfig.cdc_acm_serial.defconfig",
+      30
+    ]
+  ],
+  [
+    "CONFIG_FLASH_LOAD_OFFSET",
+    "n",
+    "hex",
+    "0x0",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/Kconfig.zephyr",
+      134
     ]
   ],
   [
@@ -850,10 +827,10 @@
     "y",
     "bool",
     "y",
-    "default",
+    "assign",
     [
-      "/home/pk/git/SmartBand/zephyr/Kconfig.zephyr",
-      833
+      "/home/pk/git/SmartBand/btl/prj.conf",
+      19
     ]
   ],
   [
@@ -1024,8 +1001,8 @@
     "y",
     "assign",
     [
-      "/home/pk/git/SmartBand/btl/prj.conf",
-      16
+      "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_uf2_defconfig",
+      23
     ]
   ],
   [
@@ -1090,10 +1067,10 @@
     "y",
     "bool",
     "y",
-    "default",
+    "assign",
     [
-      "/home/pk/git/SmartBand/zephyr/soc/nordic/Kconfig.defconfig",
-      25
+      "/home/pk/git/SmartBand/btl/prj.conf",
+      20
     ]
   ],
   [
@@ -1230,6 +1207,17 @@
     null
   ],
   [
+    "CONFIG_HW_STACK_PROTECTION",
+    "y",
+    "bool",
+    "y",
+    "assign",
+    [
+      "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_uf2_defconfig",
+      7
+    ]
+  ],
+  [
     "CONFIG_HCI_NXP_ENABLE_AUTO_SLEEP",
     "y",
     "bool",
@@ -1260,8 +1248,8 @@
     "y",
     "assign",
     [
-      "/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840_defconfig",
-      7
+      "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_uf2_defconfig",
+      10
     ]
   ],
   [
@@ -1312,7 +1300,7 @@
     "assign",
     [
       "/home/pk/git/SmartBand/btl/prj.conf",
-      33
+      38
     ]
   ],
   [
@@ -1402,17 +1390,6 @@
     null,
     "unset",
     null
-  ],
-  [
-    "CONFIG_CONSOLE",
-    "y",
-    "bool",
-    "y",
-    "assign",
-    [
-      "/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840_defconfig",
-      13
-    ]
   ],
   [
     "CONFIG_WINSTREAM",
@@ -1616,7 +1593,7 @@
     "assign",
     [
       "/home/pk/git/SmartBand/btl/prj.conf",
-      28
+      33
     ]
   ],
   [
@@ -1627,7 +1604,7 @@
     "assign",
     [
       "/home/pk/git/SmartBand/btl/prj.conf",
-      27
+      32
     ]
   ],
   [
@@ -1638,7 +1615,7 @@
     "assign",
     [
       "/home/pk/git/SmartBand/btl/prj.conf",
-      26
+      31
     ]
   ],
   [
@@ -1967,9 +1944,11 @@
     "CONFIG_NRFX_POWER",
     "y",
     "bool",
-    null,
-    "unset",
-    null
+    "y",
+    "select",
+    [
+      "UDC_NRF && DT_HAS_NORDIC_NRF_USBD_ENABLED && UDC_DRIVER"
+    ]
   ],
   [
     "CONFIG_NRFX_PWM",
@@ -1991,11 +1970,9 @@
     "CONFIG_NRFX_QSPI",
     "y",
     "bool",
-    "y",
-    "select",
-    [
-      "NORDIC_QSPI_NOR && DT_HAS_NORDIC_QSPI_NOR_ENABLED && FLASH"
-    ]
+    null,
+    "unset",
+    null
   ],
   [
     "CONFIG_NRFX_RNG",
@@ -2305,7 +2282,7 @@
     "CONFIG_BOARD",
     "n",
     "string",
-    "nrf52840dk",
+    "promicro_nrf52840",
     "default",
     [
       "/home/pk/git/SmartBand/zephyr/boards/Kconfig",
@@ -2327,7 +2304,7 @@
     "CONFIG_BOARD_TARGET",
     "n",
     "string",
-    "nrf52840dk/nrf52840",
+    "promicro_nrf52840/nrf52840/uf2",
     "default",
     [
       "/home/pk/git/SmartBand/zephyr/boards/Kconfig",
@@ -2343,7 +2320,7 @@
     null
   ],
   [
-    "CONFIG_BOARD_NRF52840DK",
+    "CONFIG_BOARD_PROMICRO_NRF52840",
     "n",
     "bool",
     "y",
@@ -2354,7 +2331,7 @@
     ]
   ],
   [
-    "CONFIG_BOARD_NRF52840DK_NRF52840",
+    "CONFIG_BOARD_PROMICRO_NRF52840_NRF52840_UF2",
     "n",
     "bool",
     "y",
@@ -2368,11 +2345,33 @@
     "CONFIG_BOARD_QUALIFIERS",
     "n",
     "string",
-    "nrf52840",
+    "nrf52840/uf2",
     "default",
     [
       "/home/pk/git/SmartBand/zephyr/boards/Kconfig.v2",
       20
+    ]
+  ],
+  [
+    "CONFIG_BOARD_SERIAL_BACKEND_CDC_ACM",
+    "y",
+    "bool",
+    "y",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/boards/Kconfig",
+      146
+    ]
+  ],
+  [
+    "CONFIG_BOARD_HAS_NRF5_BOOTLOADER",
+    "y",
+    "bool",
+    "n",
+    "assign",
+    [
+      "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_uf2_defconfig",
+      22
     ]
   ],
   [
@@ -2445,16 +2444,18 @@
     "y",
     "select",
     [
-      "BOARD_NRF52840DK && BOARD_NRF52840DK_NRF52840"
+      "BOARD_PROMICRO_NRF52840"
     ]
   ],
   [
     "CONFIG_HWINFO",
     "y",
     "bool",
-    null,
-    "unset",
-    null
+    "y",
+    "imply",
+    [
+      "USB_DEVICE_STACK_NEXT"
+    ]
   ],
   [
     "CONFIG_BUILD_OUTPUT_INFO_HEADER",
@@ -2661,17 +2662,6 @@
     ]
   ],
   [
-    "CONFIG_HAS_HW_NRF_NFCT",
-    "n",
-    "bool",
-    "y",
-    "default",
-    [
-      "/home/pk/git/SmartBand/zephyr/soc/nordic/common/Kconfig.peripherals",
-      117
-    ]
-  ],
-  [
     "CONFIG_HAS_HW_NRF_NVMC_PE",
     "n",
     "bool",
@@ -2702,17 +2692,6 @@
     [
       "/home/pk/git/SmartBand/zephyr/soc/nordic/common/Kconfig.peripherals",
       129
-    ]
-  ],
-  [
-    "CONFIG_HAS_HW_NRF_QSPI",
-    "n",
-    "bool",
-    "y",
-    "default",
-    [
-      "/home/pk/git/SmartBand/zephyr/soc/nordic/common/Kconfig.peripherals",
-      132
     ]
   ],
   [
@@ -2782,14 +2761,14 @@
     ]
   ],
   [
-    "CONFIG_HAS_HW_NRF_SPI1",
+    "CONFIG_HAS_HW_NRF_SPI2",
     "n",
     "bool",
     "y",
     "default",
     [
       "/home/pk/git/SmartBand/zephyr/soc/nordic/common/Kconfig.peripherals",
-      186
+      189
     ]
   ],
   [
@@ -2942,17 +2921,6 @@
     [
       "/home/pk/git/SmartBand/zephyr/soc/nordic/nrf52/Kconfig",
       78
-    ]
-  ],
-  [
-    "CONFIG_NRF52_ANOMALY_198_WORKAROUND",
-    "y",
-    "bool",
-    "y",
-    "default",
-    [
-      "/home/pk/git/SmartBand/zephyr/soc/nordic/nrf52/Kconfig",
-      108
     ]
   ],
   [
@@ -3471,7 +3439,7 @@
     "y",
     "assign",
     [
-      "/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840_defconfig",
+      "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_uf2_defconfig",
       4
     ]
   ],
@@ -4255,9 +4223,11 @@
     "CONFIG_EVENTS",
     "y",
     "bool",
-    null,
-    "unset",
-    null
+    "y",
+    "select",
+    [
+      "UDC_NRF && DT_HAS_NORDIC_NRF_USBD_ENABLED && UDC_DRIVER"
+    ]
   ],
   [
     "CONFIG_HEAP_MEM_POOL_SIZE",
@@ -4267,7 +4237,7 @@
     "assign",
     [
       "/home/pk/git/SmartBand/btl/prj.conf",
-      18
+      23
     ]
   ],
   [
@@ -4880,17 +4850,6 @@
     ]
   ],
   [
-    "CONFIG_UART_CONSOLE",
-    "y",
-    "bool",
-    "y",
-    "assign",
-    [
-      "/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840_defconfig",
-      14
-    ]
-  ],
-  [
     "CONFIG_UART_CONSOLE_DEBUG_SERVER_HOOKS",
     "y",
     "bool",
@@ -5162,7 +5121,6 @@
     "y",
     "select",
     [
-      "NORDIC_QSPI_NOR && DT_HAS_NORDIC_QSPI_NOR_ENABLED && FLASH",
       "SOC_FLASH_NRF && (DT_HAS_NORDIC_NRF51_FLASH_CONTROLLER_ENABLED || DT_HAS_NORDIC_NRF52_FLASH_CONTROLLER_ENABLED || DT_HAS_NORDIC_NRF53_FLASH_CONTROLLER_ENABLED || DT_HAS_NORDIC_NRF91_FLASH_CONTROLLER_ENABLED) && !FLASH_NRF_FORCE_ALT && FLASH"
     ]
   ],
@@ -5173,7 +5131,6 @@
     "y",
     "select",
     [
-      "NORDIC_QSPI_NOR && DT_HAS_NORDIC_QSPI_NOR_ENABLED && FLASH",
       "SOC_FLASH_NRF && (DT_HAS_NORDIC_NRF51_FLASH_CONTROLLER_ENABLED || DT_HAS_NORDIC_NRF52_FLASH_CONTROLLER_ENABLED || DT_HAS_NORDIC_NRF53_FLASH_CONTROLLER_ENABLED || DT_HAS_NORDIC_NRF91_FLASH_CONTROLLER_ENABLED) && !FLASH_NRF_FORCE_ALT && FLASH"
     ]
   ],
@@ -5184,27 +5141,8 @@
     "y",
     "select",
     [
-      "NORDIC_QSPI_NOR && DT_HAS_NORDIC_QSPI_NOR_ENABLED && FLASH",
       "SOC_FLASH_NRF && (DT_HAS_NORDIC_NRF51_FLASH_CONTROLLER_ENABLED || DT_HAS_NORDIC_NRF52_FLASH_CONTROLLER_ENABLED || DT_HAS_NORDIC_NRF53_FLASH_CONTROLLER_ENABLED || DT_HAS_NORDIC_NRF91_FLASH_CONTROLLER_ENABLED) && !FLASH_NRF_FORCE_ALT && FLASH"
     ]
-  ],
-  [
-    "CONFIG_FLASH_JESD216",
-    "n",
-    "bool",
-    "y",
-    "select",
-    [
-      "NORDIC_QSPI_NOR && DT_HAS_NORDIC_QSPI_NOR_ENABLED && FLASH"
-    ]
-  ],
-  [
-    "CONFIG_FLASH_JESD216_API",
-    "y",
-    "bool",
-    null,
-    "unset",
-    null
   ],
   [
     "CONFIG_FLASH_PAGE_LAYOUT",
@@ -5215,50 +5153,6 @@
     [
       "/home/pk/git/SmartBand/btl/prj.conf",
       13
-    ]
-  ],
-  [
-    "CONFIG_NORDIC_QSPI_NOR",
-    "y",
-    "bool",
-    "y",
-    "default",
-    [
-      "/home/pk/git/SmartBand/zephyr/drivers/flash/Kconfig.nordic_qspi_nor",
-      6
-    ]
-  ],
-  [
-    "CONFIG_NORDIC_QSPI_NOR_INIT_PRIORITY",
-    "y",
-    "int",
-    "41",
-    "default",
-    [
-      "/home/pk/git/SmartBand/zephyr/drivers/flash/Kconfig.nordic_qspi_nor",
-      21
-    ]
-  ],
-  [
-    "CONFIG_NORDIC_QSPI_NOR_STACK_WRITE_BUFFER_SIZE",
-    "y",
-    "int",
-    "4",
-    "default",
-    [
-      "/home/pk/git/SmartBand/zephyr/drivers/flash/Kconfig.nordic_qspi_nor",
-      35
-    ]
-  ],
-  [
-    "CONFIG_NORDIC_QSPI_NOR_TIMEOUT_MS",
-    "y",
-    "int",
-    "500",
-    "default",
-    [
-      "/home/pk/git/SmartBand/zephyr/drivers/flash/Kconfig.nordic_qspi_nor",
-      57
     ]
   ],
   [
@@ -5411,6 +5305,27 @@
     null,
     "unset",
     null
+  ],
+  [
+    "CONFIG_HWINFO_HAS_DRIVER",
+    "n",
+    "bool",
+    "y",
+    "select",
+    [
+      "HWINFO_NRF && SOC_FAMILY_NORDIC_NRF && (SOC_SERIES_NRF54H || NRF_SOC_SECURE_SUPPORTED) && HWINFO"
+    ]
+  ],
+  [
+    "CONFIG_HWINFO_NRF",
+    "y",
+    "bool",
+    "y",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/drivers/hwinfo/Kconfig.nrf",
+      6
+    ]
   ],
   [
     "CONFIG_HWSPINLOCK",
@@ -5566,7 +5481,6 @@
     "y",
     "select",
     [
-      "NORDIC_QSPI_NOR && DT_HAS_NORDIC_QSPI_NOR_ENABLED && FLASH",
       "UART_NRFX && (DT_HAS_NORDIC_NRF_UART_ENABLED || DT_HAS_NORDIC_NRF_UARTE_ENABLED) && SERIAL"
     ]
   ],
@@ -5702,7 +5616,8 @@
     "y",
     "select",
     [
-      "UART_NRFX && (DT_HAS_NORDIC_NRF_UART_ENABLED || DT_HAS_NORDIC_NRF_UARTE_ENABLED) && SERIAL"
+      "UART_NRFX && (DT_HAS_NORDIC_NRF_UART_ENABLED || DT_HAS_NORDIC_NRF_UARTE_ENABLED) && SERIAL",
+      "USBD_CDC_ACM_CLASS && SERIAL && DT_HAS_ZEPHYR_CDC_ACM_UART_ENABLED && USB_DEVICE_STACK_NEXT"
     ]
   ],
   [
@@ -5722,7 +5637,8 @@
     "y",
     "select",
     [
-      "UART_NRFX && (DT_HAS_NORDIC_NRF_UART_ENABLED || DT_HAS_NORDIC_NRF_UARTE_ENABLED) && SERIAL"
+      "UART_NRFX && (DT_HAS_NORDIC_NRF_UART_ENABLED || DT_HAS_NORDIC_NRF_UARTE_ENABLED) && SERIAL",
+      "USBD_CDC_ACM_CLASS && SERIAL && DT_HAS_ZEPHYR_CDC_ACM_UART_ENABLED && USB_DEVICE_STACK_NEXT"
     ]
   ],
   [
@@ -5738,14 +5654,6 @@
   ],
   [
     "CONFIG_UART_ASYNC_API",
-    "y",
-    "bool",
-    null,
-    "unset",
-    null
-  ],
-  [
-    "CONFIG_UART_LINE_CTRL",
     "y",
     "bool",
     null,
@@ -5815,14 +5723,6 @@
     ]
   ],
   [
-    "CONFIG_UART_NRFX_UARTE_NO_IRQ",
-    "y",
-    "bool",
-    null,
-    "unset",
-    null
-  ],
-  [
     "CONFIG_UART_NRFX_UARTE_ENHANCED_RX",
     "y",
     "bool",
@@ -5837,6 +5737,17 @@
     null,
     "unset",
     null
+  ],
+  [
+    "CONFIG_UART_0_INTERRUPT_DRIVEN",
+    "y",
+    "bool",
+    "y",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/drivers/serial/Kconfig.nrfx_uart_instance",
+      9
+    ]
   ],
   [
     "CONFIG_UART_0_ENHANCED_POLL_OUT",
@@ -6008,9 +5919,79 @@
     "CONFIG_UDC_DRIVER",
     "y",
     "bool",
+    "y",
+    "select",
+    [
+      "USB_DEVICE_STACK_NEXT"
+    ]
+  ],
+  [
+    "CONFIG_UDC_DRIVER_HIGH_SPEED_SUPPORT_ENABLED",
+    "y",
+    "bool",
     null,
     "unset",
     null
+  ],
+  [
+    "CONFIG_UDC_BUF_COUNT",
+    "y",
+    "int",
+    "16",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/drivers/usb/udc/Kconfig",
+      26
+    ]
+  ],
+  [
+    "CONFIG_UDC_BUF_POOL_SIZE",
+    "y",
+    "int",
+    "1024",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/drivers/usb/udc/Kconfig",
+      33
+    ]
+  ],
+  [
+    "CONFIG_UDC_ENABLE_SOF",
+    "y",
+    "bool",
+    null,
+    "unset",
+    null
+  ],
+  [
+    "CONFIG_UDC_WORKQUEUE",
+    "y",
+    "bool",
+    null,
+    "unset",
+    null
+  ],
+  [
+    "CONFIG_UDC_NRF",
+    "y",
+    "bool",
+    "y",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/drivers/usb/udc/Kconfig.nrf",
+      6
+    ]
+  ],
+  [
+    "CONFIG_UDC_NRF_THREAD_STACK_SIZE",
+    "y",
+    "int",
+    "512",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/drivers/usb/udc/Kconfig.nrf",
+      18
+    ]
   ],
   [
     "CONFIG_UHC_DRIVER",
@@ -6040,9 +6021,22 @@
     "CONFIG_NRF_USBD_COMMON",
     "y",
     "bool",
-    null,
-    "unset",
-    null
+    "y",
+    "select",
+    [
+      "UDC_NRF && DT_HAS_NORDIC_NRF_USBD_ENABLED && UDC_DRIVER"
+    ]
+  ],
+  [
+    "CONFIG_NRF_USBD_ISO_IN_ZLP",
+    "y",
+    "bool",
+    "y",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/drivers/usb/common/nrf_usbd_common/Kconfig",
+      13
+    ]
   ],
   [
     "CONFIG_USBC_TCPC_DRIVER",
@@ -6544,6 +6538,7 @@
     "y",
     "select",
     [
+      "UDC_DRIVER",
       "BT && !SMP"
     ]
   ],
@@ -6857,7 +6852,8 @@
     "y",
     "select",
     [
-      "MULTITHREADING"
+      "MULTITHREADING",
+      "USBD_CDC_ACM_CLASS && SERIAL && DT_HAS_ZEPHYR_CDC_ACM_UART_ENABLED && USB_DEVICE_STACK_NEXT"
     ]
   ],
   [
@@ -6983,7 +6979,7 @@
     "assign",
     [
       "/home/pk/git/SmartBand/btl/prj.conf",
-      22
+      27
     ]
   ],
   [
@@ -7037,7 +7033,7 @@
     "assign",
     [
       "/home/pk/git/SmartBand/btl/prj.conf",
-      23
+      28
     ]
   ],
   [
@@ -7092,7 +7088,7 @@
     "assign",
     [
       "/home/pk/git/SmartBand/btl/prj.conf",
-      25
+      30
     ]
   ],
   [
@@ -7519,7 +7515,7 @@
     "assign",
     [
       "/home/pk/git/SmartBand/btl/prj.conf",
-      31
+      36
     ]
   ],
   [
@@ -7639,7 +7635,7 @@
     "assign",
     [
       "/home/pk/git/SmartBand/btl/prj.conf",
-      30
+      35
     ]
   ],
   [
@@ -7927,7 +7923,7 @@
     "assign",
     [
       "/home/pk/git/SmartBand/btl/prj.conf",
-      24
+      29
     ]
   ],
   [
@@ -8566,7 +8562,7 @@
     "assign",
     [
       "/home/pk/git/SmartBand/btl/prj.conf",
-      29
+      34
     ]
   ],
   [
@@ -9055,14 +9051,6 @@
   ],
   [
     "CONFIG_BT_CTLR_PROFILE_ISR",
-    "y",
-    "bool",
-    null,
-    "unset",
-    null
-  ],
-  [
-    "CONFIG_BT_CTLR_DEBUG_PINS",
     "y",
     "bool",
     null,
@@ -9877,12 +9865,274 @@
     null
   ],
   [
-    "CONFIG_USB_DEVICE_STACK_NEXT",
+    "CONFIG_USBD_MAX_SPEED_FULL",
+    "y",
+    "bool",
+    "y",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/Kconfig",
+      21
+    ]
+  ],
+  [
+    "CONFIG_USBD_MAX_SPEED",
+    "n",
+    "int",
+    "0",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/Kconfig",
+      35
+    ]
+  ],
+  [
+    "CONFIG_USBD_BOS_SUPPORT",
+    "y",
+    "bool",
+    "y",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/Kconfig",
+      40
+    ]
+  ],
+  [
+    "CONFIG_USBD_VREQ_SUPPORT",
+    "y",
+    "bool",
+    "y",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/Kconfig",
+      47
+    ]
+  ],
+  [
+    "CONFIG_USBD_THREAD_INIT_PRIO",
+    "n",
+    "int",
+    "90",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/Kconfig",
+      60
+    ]
+  ],
+  [
+    "CONFIG_USBD_THREAD_STACK_SIZE",
+    "y",
+    "int",
+    "1024",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/Kconfig",
+      66
+    ]
+  ],
+  [
+    "CONFIG_USBD_MAX_UDC_MSG",
+    "y",
+    "int",
+    "10",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/Kconfig",
+      72
+    ]
+  ],
+  [
+    "CONFIG_USBD_MSG_DEFERRED_MODE",
+    "y",
+    "bool",
+    "y",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/Kconfig",
+      78
+    ]
+  ],
+  [
+    "CONFIG_USBD_MSG_SLAB_COUNT",
+    "y",
+    "int",
+    "8",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/Kconfig",
+      86
+    ]
+  ],
+  [
+    "CONFIG_USBD_MSG_WORK_DELAY",
+    "y",
+    "int",
+    "1",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/Kconfig",
+      93
+    ]
+  ],
+  [
+    "CONFIG_USBD_HWINFO_DEVID_LENGTH",
+    "y",
+    "int",
+    "16",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/Kconfig",
+      101
+    ]
+  ],
+  [
+    "CONFIG_USBD_LOOPBACK_CLASS",
     "y",
     "bool",
     null,
     "unset",
     null
+  ],
+  [
+    "CONFIG_USBD_CDC_ACM_CLASS",
+    "y",
+    "bool",
+    "y",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/class/Kconfig.cdc_acm",
+      13
+    ]
+  ],
+  [
+    "CONFIG_USBD_CDC_ACM_WORKQUEUE",
+    "y",
+    "bool",
+    null,
+    "unset",
+    null
+  ],
+  [
+    "CONFIG_USBD_CDC_ACM_BUF_POOL",
+    "y",
+    "bool",
+    null,
+    "unset",
+    null
+  ],
+  [
+    "CONFIG_USBD_BT_HCI",
+    "y",
+    "bool",
+    null,
+    "unset",
+    null
+  ],
+  [
+    "CONFIG_USBD_MSC_CLASS",
+    "y",
+    "bool",
+    null,
+    "unset",
+    null
+  ],
+  [
+    "CONFIG_USBD_AUDIO2_CLASS",
+    "y",
+    "bool",
+    null,
+    "unset",
+    null
+  ],
+  [
+    "CONFIG_USBD_MIDI2_CLASS",
+    "y",
+    "bool",
+    null,
+    "unset",
+    null
+  ],
+  [
+    "CONFIG_USBD_DFU",
+    "y",
+    "bool",
+    null,
+    "unset",
+    null
+  ],
+  [
+    "CONFIG_CDC_ACM_SERIAL_ENABLE_AT_BOOT",
+    "y",
+    "bool",
+    "y",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/app/Kconfig.cdc_acm_serial",
+      21
+    ]
+  ],
+  [
+    "CONFIG_CDC_ACM_SERIAL_MANUFACTURER_STRING",
+    "y",
+    "string",
+    "Zephyr Project",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/app/Kconfig.cdc_acm_serial",
+      28
+    ]
+  ],
+  [
+    "CONFIG_CDC_ACM_SERIAL_PRODUCT_STRING",
+    "y",
+    "string",
+    "CDC ACM serial backend",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/app/Kconfig.cdc_acm_serial",
+      34
+    ]
+  ],
+  [
+    "CONFIG_CDC_ACM_SERIAL_VID",
+    "y",
+    "hex",
+    "0x2fe3",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/app/Kconfig.cdc_acm_serial",
+      40
+    ]
+  ],
+  [
+    "CONFIG_CDC_ACM_SERIAL_PID",
+    "y",
+    "hex",
+    "0x0004",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/app/Kconfig.cdc_acm_serial",
+      47
+    ]
+  ],
+  [
+    "CONFIG_CDC_ACM_SERIAL_SELF_POWERED",
+    "y",
+    "bool",
+    null,
+    "unset",
+    null
+  ],
+  [
+    "CONFIG_CDC_ACM_SERIAL_MAX_POWER",
+    "y",
+    "int",
+    "125",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/subsys/usb/device_next/app/Kconfig.cdc_acm_serial",
+      59
+    ]
   ],
   [
     "CONFIG_USB_HOST_STACK",
@@ -9988,14 +10238,14 @@
     null
   ],
   [
-    "CONFIG_FLASH_USES_MAPPED_PARTITION",
+    "CONFIG_FLASH_LOAD_SIZE",
     "n",
-    "bool",
-    "y",
+    "hex",
+    "0x30000",
     "default",
     [
       "/home/pk/git/SmartBand/zephyr/Kconfig.zephyr",
-      107
+      147
     ]
   ],
   [
@@ -10534,9 +10784,12 @@
     "CONFIG_BUILD_OUTPUT_UF2",
     "y",
     "bool",
-    null,
-    "unset",
-    null
+    "y",
+    "assign",
+    [
+      "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_uf2_defconfig",
+      19
+    ]
   ],
   [
     "CONFIG_BUILD_OUTPUT_MOT",
@@ -10545,6 +10798,17 @@
     null,
     "unset",
     null
+  ],
+  [
+    "CONFIG_BUILD_OUTPUT_UF2_FAMILY_ID",
+    "y",
+    "string",
+    "0xada52840",
+    "default",
+    [
+      "/home/pk/git/SmartBand/zephyr/Kconfig.zephyr",
+      904
+    ]
   ],
   [
     "CONFIG_BUILD_OUTPUT_STRIPPED",

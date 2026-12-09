@@ -3,10 +3,10 @@ cmake:
     configuration-dir: '/home/pk/git/SmartBand/btl'
     source-dir: '/home/pk/git/SmartBand/btl'
   board:
-    name: 'nrf52840dk'
+    name: 'promicro_nrf52840'
     path:
-     - '/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk'
-    qualifiers: 'nrf52840'
+     - '/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840'
+    qualifiers: 'nrf52840/uf2'
     revision: ''
   devicetree:
     bindings-dirs:
@@ -14,8 +14,8 @@ cmake:
     extra-user-files:
      - '/home/pk/git/SmartBand/btl/app.overlay'
     files:
-     - '/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts'
-     - '/home/pk/git/SmartBand/btl/boards/nrf52840dk_nrf52840.overlay'
+     - '/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_uf2.dts'
+     - '/home/pk/git/SmartBand/btl/boards/promicro_nrf52840_nrf52840_uf2.overlay'
      - '/home/pk/git/SmartBand/btl/app.overlay'
     include-dirs:
      - '/home/pk/git/SmartBand/zephyr/include'
@@ -33,10 +33,10 @@ cmake:
      - '/home/pk/git/SmartBand/zephyr/dts/arc'
      - '/home/pk/git/SmartBand/zephyr/dts'
     user-files:
-     - '/home/pk/git/SmartBand/btl/boards/nrf52840dk_nrf52840.overlay'
+     - '/home/pk/git/SmartBand/btl/boards/promicro_nrf52840_nrf52840_uf2.overlay'
   kconfig:
     files:
-     - '/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840_defconfig'
+     - '/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/promicro_nrf52840_nrf52840_uf2_defconfig'
      - '/home/pk/git/SmartBand/btl/prj.conf'
     user-files:
      - '/home/pk/git/SmartBand/btl/prj.conf'
@@ -51,6 +51,6 @@ cmake:
     zephyr-base: '/home/pk/git/SmartBand/zephyr'
 version: '0.1.0'
 west:
-  command: '/home/pk/zephyr-venv/bin/west build -p -b nrf52840dk/nrf52840 -d build-btl btl'
+  command: '/home/pk/zephyr-venv/bin/west build -p -b promicro_nrf52840/nrf52840/uf2 -d build-btl btl'
   topdir: '/home/pk/git/SmartBand'
   version: '1.5.0'

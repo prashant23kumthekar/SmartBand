@@ -11,6 +11,7 @@ import 'package:smartband_companion/health/profile.dart';
 import 'package:smartband_companion/health/recovery.dart';
 import 'package:smartband_companion/health/sleep.dart';
 import 'package:smartband_companion/health/store.dart';
+import 'package:smartband_companion/health/vitals.dart';
 import 'package:smartband_companion/health/workouts.dart';
 import 'package:smartband_companion/models.dart';
 
@@ -84,6 +85,7 @@ class HealthEngine extends ChangeNotifier {
           MinuteSample(
             time: base.add(Duration(hours: 2, minutes: minute)),
             bpm: 54,
+            rest: true,
           ),
         );
       }
@@ -116,6 +118,46 @@ class HealthEngine extends ChangeNotifier {
         sleeps: [sleep],
         workouts: [workout],
         profile: UserProfile(age: 32, sleepNeedMinutes: 480),
+        hrv: [
+          for (var day = 6; day >= 0; day--)
+            for (var minute = 0; minute < 8; minute++)
+              TimedValue(
+                time: nightStart
+                    .subtract(Duration(days: day))
+                    .add(Duration(minutes: minute * 12)),
+                value: 42 + (6 - day) * 1.5 + minute * 0.4,
+              ),
+        ],
+        rhr: [
+          for (var day = 6; day >= 0; day--)
+            for (var minute = 0; minute < 8; minute++)
+              TimedValue(
+                time: nightStart
+                    .subtract(Duration(days: day))
+                    .add(Duration(minutes: minute * 12)),
+                value: 54 + day * 0.3,
+              ),
+        ],
+        rr: [
+          for (var day = 6; day >= 0; day--)
+            for (var minute = 0; minute < 8; minute++)
+              TimedValue(
+                time: nightStart
+                    .subtract(Duration(days: day))
+                    .add(Duration(minutes: minute * 12)),
+                value: 14.2 + day * 0.1,
+              ),
+        ],
+        skinTemp: [
+          for (var day = 6; day >= 0; day--)
+            for (var minute = 0; minute < 8; minute++)
+              TimedValue(
+                time: nightStart
+                    .subtract(Duration(days: day))
+                    .add(Duration(minutes: minute * 12)),
+                value: 32.4 + day * 0.05,
+              ),
+        ],
       ),
     );
     engine.recompute();
@@ -172,11 +214,25 @@ class HealthEngine extends ChangeNotifier {
             profile: snapshot.profile,
             recentNights: nights.take(7).toList(),
           );
-    final rest = lastNightResting(snapshot.samples, now);
+    final rest = overnightMedian(snapshot.rhr, now, lastNight)?.round() ??
+        lastNightResting(snapshot.samples, now);
+    final rhrBase = sevenDayBaseline(nightlyMedians(snapshot.rhr, now)) ??
+        restingHrBaseline(snapshot.samples, now).toDouble();
+    final hrv = overnightMedian(snapshot.hrv, now, lastNight);
+    final hrvBase = sevenDayBaseline(nightlyMedians(snapshot.hrv, now));
+    final rr = overnightMedian(snapshot.rr, now, lastNight);
+    final rrBase = sevenDayBaseline(nightlyMedians(snapshot.rr, now));
+    final temp = overnightMedian(snapshot.skinTemp, now, lastNight);
+    final tempBase = sevenDayBaseline(nightlyMedians(snapshot.skinTemp, now));
     recovery = scoreRecovery(
       restingHr: rest,
-      baselineRestingHr: restingHr(snapshot.samples, now),
+      baselineRestingHr: rhrBase.round(),
       lastNight: sleepScore,
+      hrvMs: hrv,
+      hrvBaseline: hrvBase,
+      respiratoryRate: rr,
+      rrBaseline: rrBase,
+      skinTempDelta: temp != null && tempBase != null ? temp - tempBase : null,
     );
     _scheduleAlarm();
     notifyListeners();
@@ -185,6 +241,10 @@ class HealthEngine extends ChangeNotifier {
   void _prune(DateTime now) {
     final cutoff = now.subtract(const Duration(days: 90));
     snapshot.samples.removeWhere((sample) => sample.time.isBefore(cutoff));
+    pruneSeries(snapshot.hrv, cutoff);
+    pruneSeries(snapshot.rhr, cutoff);
+    pruneSeries(snapshot.rr, cutoff);
+    pruneSeries(snapshot.skinTemp, cutoff);
   }
 
   Future<void> updateProfile(UserProfile profile) async {
@@ -366,6 +426,7 @@ class HealthEngine extends ChangeNotifier {
             bpm: sample.bpm,
             artifact: sample.artifact,
             workoutTypeId: session.typeId,
+            rest: sample.rest,
           )
         else
           sample,
@@ -377,8 +438,11 @@ class HealthEngine extends ChangeNotifier {
     final now = clock();
     final bpm = band.metrics.heartRate;
     final moving = band.metrics.moving;
+    _ingestVitals(now);
     if (bpm != null) {
-      _ingestHr(now, bpm, moving == true);
+      _ingestHr(now, bpm, moving == true, rest: band.metrics.rhrBpm != null);
+    } else {
+      recompute();
     }
     if (moving == true) {
       _stillSince = null;
@@ -391,7 +455,32 @@ class HealthEngine extends ChangeNotifier {
     _updateWorkout(now, moving, bpm);
   }
 
-  void _ingestHr(DateTime now, int bpm, bool moving) {
+  void _ingestVitals(DateTime now) {
+    final hrv = band.metrics.hrvRmssdMs;
+    final rhr = band.metrics.rhrBpm;
+    final rr = band.metrics.respiratoryRate;
+    final temp = band.metrics.skinTempC;
+    var changed = false;
+    if (hrv != null) {
+      appendUniqueMinute(snapshot.hrv, now, hrv);
+      changed = true;
+    }
+    if (rhr != null) {
+      appendUniqueMinute(snapshot.rhr, now, rhr.toDouble());
+      changed = true;
+    }
+    if (rr != null) {
+      appendUniqueMinute(snapshot.rr, now, rr);
+      changed = true;
+    }
+    if (temp != null) {
+      appendUniqueMinute(snapshot.skinTemp, now, temp);
+      changed = true;
+    }
+    if (changed) unawaited(_persist());
+  }
+
+  void _ingestHr(DateTime now, int bpm, bool moving, {bool rest = false}) {
     final minute = DateTime(now.year, now.month, now.day, now.hour, now.minute);
     if (_lastMinute == minute && snapshot.samples.isNotEmpty) {
       snapshot.samples[snapshot.samples.length - 1] = MinuteSample(
@@ -399,10 +488,16 @@ class HealthEngine extends ChangeNotifier {
         bpm: bpm,
         artifact: isArtifactBpm(bpm),
         workoutTypeId: snapshot.samples.last.workoutTypeId,
+        rest: rest || snapshot.samples.last.rest,
       );
     } else {
       snapshot.samples.add(
-        MinuteSample(time: minute, bpm: bpm, artifact: isArtifactBpm(bpm)),
+        MinuteSample(
+          time: minute,
+          bpm: bpm,
+          artifact: isArtifactBpm(bpm),
+          rest: rest,
+        ),
       );
       _lastMinute = minute;
       unawaited(_persist());

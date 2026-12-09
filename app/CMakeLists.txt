@@ -9,6 +9,7 @@ target_sources(app PRIVATE
   src/main.c
   src/imu.c
   src/ppg.c
+  src/rest_vitals.c
   src/ui.c
   ble/ble.c
   ble/gatt.c

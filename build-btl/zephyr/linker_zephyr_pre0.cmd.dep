@@ -83,6 +83,7 @@ linker_zephyr_pre0.cmd: \
  /home/pk/git/SmartBand/zephyr/include/zephyr/linker/kobject-data.ld \
  /home/pk/git/SmartBand/zephyr/include/zephyr/linker/cplusplus-ram.ld \
  /home/pk/git/SmartBand/build-btl/zephyr/include/generated/snippets-data-sections.ld \
+ /home/pk/git/SmartBand/zephyr/include/../subsys/usb/device_next/usbd_data.ld \
  /home/pk/git/SmartBand/build-btl/zephyr/include/generated/snippets-sections.ld \
  /home/pk/git/SmartBand/zephyr/include/../soc/nordic/common/platform_init.ld \
  /home/pk/git/SmartBand/zephyr/include/zephyr/linker/intlist.ld \

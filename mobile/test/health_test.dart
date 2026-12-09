@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartband_companion/health/alarm.dart';
@@ -7,7 +8,9 @@ import 'package:smartband_companion/health/irregular.dart';
 import 'package:smartband_companion/health/profile.dart';
 import 'package:smartband_companion/health/sleep.dart';
 import 'package:smartband_companion/health/coach.dart';
+import 'package:smartband_companion/health/recovery.dart';
 import 'package:smartband_companion/health/store.dart';
+import 'package:smartband_companion/health/vitals.dart';
 import 'package:smartband_companion/health/workouts.dart';
 
 WorkoutCatalog catalog() {
@@ -200,6 +203,89 @@ void main() {
     );
     expect(session.locked, isTrue);
     expect(session.confirmed, isTrue);
+  });
+
+  test('RMSSD of a known IBI vector matches the band scale', () {
+    final ibi = [800, 810, 790, 805, 795, 815, 800, 790];
+    final deci = restRmssdDeci(ibi);
+    expect(deci, greaterThan(50));
+    expect(deci, lessThan(200));
+    expect(restRmssdDeci([800, 800, 800]), 0);
+  });
+
+  test('envelope series at 15 breaths per minute yields RR near 15', () {
+    const hzNum = 100;
+    const hzDen = 12;
+    final period = (hzNum / hzDen) / (15 / 60);
+    final series = [
+      for (var i = 0; i < 360; i++)
+        (1000 + 80 * math.sin(2 * math.pi * i / period)).round(),
+    ];
+    final deci = restRrDeci(series, hzNum: hzNum, hzDen: hzDen);
+    expect(deci / 10, closeTo(15, 3));
+  });
+
+  test('rest-tagged RHR ignores workout BPM', () {
+    final now = DateTime(2026, 1, 16, 10);
+    final samples = [
+      MinuteSample(time: DateTime(2026, 1, 16, 2), bpm: 52, rest: true),
+      MinuteSample(time: DateTime(2026, 1, 16, 2, 5), bpm: 54, rest: true),
+      MinuteSample(time: DateTime(2026, 1, 16, 7), bpm: 140, rest: false),
+    ];
+    expect(lastNightResting(samples, now), 54);
+    expect(restingHrBaseline(samples, now), 54);
+  });
+
+  test('skin temp overnight delta is tonight minus 7-day baseline', () {
+    final now = DateTime(2026, 1, 16, 10);
+    final series = [
+      for (var day = 6; day >= 1; day--)
+        TimedValue(
+          time: DateTime(2026, 1, 16).subtract(Duration(days: day, hours: -3)),
+          value: 32.0,
+        ),
+      TimedValue(time: DateTime(2026, 1, 16, 3), value: 32.6),
+    ];
+    final tonight = overnightMedian(series, now, null);
+    final baseline = sevenDayBaseline(nightlyMedians(series, now));
+    expect(tonight, closeTo(32.6, 0.05));
+    expect(tonight! - baseline!, closeTo(0.6, 0.2));
+    expect(scoreAbsDelta(0), 100);
+  });
+
+  test('recovery uses rest vitals and stays partial without all four', () {
+    final night = SleepSession(
+      id: 'n',
+      start: DateTime(2026, 1, 15, 23),
+      end: DateTime(2026, 1, 16, 7),
+      nap: false,
+    );
+    final sleep = scoreSleep(
+      session: night,
+      profile: UserProfile(sleepNeedMinutes: 480),
+      recentNights: [night],
+    );
+    final partial = scoreRecovery(
+      restingHr: 54,
+      baselineRestingHr: 56,
+      lastNight: sleep,
+      hrvMs: 40,
+      hrvBaseline: 38,
+    );
+    expect(partial.partial, isTrue);
+    final full = scoreRecovery(
+      restingHr: 54,
+      baselineRestingHr: 56,
+      lastNight: sleep,
+      hrvMs: 40,
+      hrvBaseline: 38,
+      respiratoryRate: 14,
+      rrBaseline: 14.2,
+      skinTempDelta: 0.1,
+    );
+    expect(full.hrvMs, 40);
+    expect(full.respiratoryRate, 14);
+    expect(full.skinTempDelta, 0.1);
   });
 
   test('every workout type has a wearable code fallback', () {

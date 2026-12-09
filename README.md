@@ -127,13 +127,15 @@ From the repository root, with the **3.12** venv active (`which west` inside tha
 BLE bootloader then application (OTA, replaces the UF2 bootloader — use SWD):
 
 ```
-west build -p -b promicro_nrf52840/nrf52840 btl
-west flash
+west build -p -b promicro_nrf52840/nrf52840/uf2 -d build-btl btl
+west flash -d build-btl
 west build -p -b promicro_nrf52840/nrf52840 app
 west flash
 ```
 
-Bootloader sources are `btl/src/`. The Ubuntu package server is `server/` (`cd server && PYTHONPATH=. pytest -q`). See `btl/README.md` and `server/README.md`.
+Bootloader outputs in the same folder: `build-btl/zephyr/zephyr.elf`, `zephyr.hex`, and `zephyr.uf2` (copy the UF2 onto the Promicro USB drive).
+
+The Ubuntu package server is `server/` (`cd server && PYTHONPATH=. pytest -q`). See `btl/README.md` and `server/README.md`.
 
 nRF52840 Development Kit:
 

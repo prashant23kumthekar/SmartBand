@@ -1,5 +1,6 @@
 import 'package:smartband_companion/health/cardio.dart';
 import 'package:smartband_companion/health/sleep.dart';
+import 'package:smartband_companion/health/vitals.dart';
 
 class RecoveryScore {
   RecoveryScore({
@@ -25,29 +26,52 @@ class RecoveryScore {
 
 RecoveryScore scoreRecovery({
   required int? restingHr,
-  required int baselineRestingHr,
+  required int? baselineRestingHr,
   required SleepScore? lastNight,
   double? hrvMs,
+  double? hrvBaseline,
   double? respiratoryRate,
+  double? rrBaseline,
   double? skinTempDelta,
 }) {
   final parts = <(double, double, String)>[];
 
   if (lastNight != null) {
-    parts.add((0.40, lastNight.total, 'Sleep ${lastNight.total.round()}'));
+    parts.add((0.30, lastNight.total, 'Sleep ${lastNight.total.round()}'));
   }
-  if (restingHr != null) {
-    final delta = baselineRestingHr - restingHr;
-    final rhrScore = (70 + delta * 3).clamp(20, 100).toDouble();
-    parts.add((0.40, rhrScore, 'Resting HR $restingHr bpm'));
+  if (restingHr != null && baselineRestingHr != null) {
+    parts.add((
+      0.20,
+      scoreVsBaselineLower(restingHr.toDouble(), baselineRestingHr.toDouble()),
+      'Resting HR $restingHr bpm',
+    ));
   }
-  if (hrvMs != null) {
-    parts.add((0.20, (hrvMs * 1.2).clamp(20, 100), 'HRV ${hrvMs.round()} ms'));
+  if (hrvMs != null && hrvBaseline != null) {
+    parts.add((
+      0.20,
+      scoreVsBaselineHigher(hrvMs, hrvBaseline),
+      'HRV ${hrvMs.round()} ms',
+    ));
+  }
+  if (respiratoryRate != null && rrBaseline != null) {
+    parts.add((
+      0.15,
+      scoreVsBaselineLower(respiratoryRate, rrBaseline),
+      'Breathing ${respiratoryRate.toStringAsFixed(1)} /min',
+    ));
+  }
+  if (skinTempDelta != null) {
+    parts.add((
+      0.15,
+      scoreAbsDelta(skinTempDelta),
+      'Skin ${skinTempDelta >= 0 ? '+' : ''}${skinTempDelta.toStringAsFixed(1)}°',
+    ));
   }
 
-  final missingSensors = hrvMs == null ||
+  final missingVitals = hrvMs == null ||
       respiratoryRate == null ||
-      skinTempDelta == null;
+      skinTempDelta == null ||
+      restingHr == null;
   final weight = parts.fold(0.0, (sum, part) => sum + part.$1);
   var total = 50.0;
   if (weight > 0) {
@@ -59,7 +83,7 @@ RecoveryScore scoreRecovery({
 
   return RecoveryScore(
     total: total.clamp(0, 100),
-    partial: missingSensors || lastNight == null || lastNight.partial,
+    partial: missingVitals || lastNight == null || lastNight.partial,
     restingHr: restingHr,
     sleepScore: lastNight?.total,
     hrvMs: hrvMs,
@@ -70,6 +94,18 @@ RecoveryScore scoreRecovery({
 }
 
 int? lastNightResting(List<MinuteSample> samples, DateTime now) {
+  final restTagged = samples
+      .where(
+        (sample) =>
+            sample.rest &&
+            !sample.time.isBefore(now.subtract(const Duration(hours: 8))) &&
+            !isArtifactBpm(sample.bpm),
+      )
+      .map((sample) => sample.bpm.toDouble())
+      .toList();
+  final median = medianOf(restTagged);
+  if (median != null) return median.round();
+
   final start = DateTime(now.year, now.month, now.day)
       .subtract(const Duration(hours: 8));
   final night = samples
@@ -79,9 +115,9 @@ int? lastNightResting(List<MinuteSample> samples, DateTime now) {
             !isArtifactBpm(sample.bpm) &&
             sample.bpm < 90,
       )
-      .map((sample) => sample.bpm)
-      .toList()
-    ..sort();
-  if (night.isEmpty) return null;
-  return night[night.length ~/ 2];
+      .map((sample) => sample.bpm.toDouble())
+      .toList();
+  final fallback = medianOf(night);
+  return fallback?.round();
 }
+

@@ -5,6 +5,7 @@ import 'package:smartband_companion/health/cardio.dart';
 import 'package:smartband_companion/health/irregular.dart';
 import 'package:smartband_companion/health/profile.dart';
 import 'package:smartband_companion/health/sleep.dart';
+import 'package:smartband_companion/health/vitals.dart';
 import 'package:smartband_companion/health/workouts.dart';
 
 class HealthSnapshot {
@@ -16,6 +17,10 @@ class HealthSnapshot {
     List<SleepSession>? sleeps,
     List<PulseEpisode>? episodes,
     List<ClassifierCorrection>? corrections,
+    List<TimedValue>? hrv,
+    List<TimedValue>? rhr,
+    List<TimedValue>? rr,
+    List<TimedValue>? skinTemp,
     List<String>? audit,
     this.recalcNotice,
   })  : profile = profile ?? UserProfile(),
@@ -25,6 +30,10 @@ class HealthSnapshot {
         sleeps = sleeps ?? [],
         episodes = episodes ?? [],
         corrections = corrections ?? [],
+        hrv = hrv ?? [],
+        rhr = rhr ?? [],
+        rr = rr ?? [],
+        skinTemp = skinTemp ?? [],
         audit = audit ?? [];
 
   UserProfile profile;
@@ -34,6 +43,10 @@ class HealthSnapshot {
   List<SleepSession> sleeps;
   List<PulseEpisode> episodes;
   List<ClassifierCorrection> corrections;
+  List<TimedValue> hrv;
+  List<TimedValue> rhr;
+  List<TimedValue> rr;
+  List<TimedValue> skinTemp;
   List<String> audit;
   String? recalcNotice;
 
@@ -46,6 +59,10 @@ class HealthSnapshot {
         'episodes': episodes.map((episode) => episode.toJson()).toList(),
         'corrections':
             corrections.map((correction) => correction.toJson()).toList(),
+        'hrv': hrv.map((sample) => sample.toJson()).toList(),
+        'rhr': rhr.map((sample) => sample.toJson()).toList(),
+        'rr': rr.map((sample) => sample.toJson()).toList(),
+        'skinTemp': skinTemp.map((sample) => sample.toJson()).toList(),
         'audit': audit,
       };
 
@@ -70,6 +87,18 @@ class HealthSnapshot {
             (item) =>
                 ClassifierCorrection.fromJson(item as Map<String, dynamic>),
           )
+          .toList(),
+      hrv: (json['hrv'] as List? ?? [])
+          .map((item) => TimedValue.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      rhr: (json['rhr'] as List? ?? [])
+          .map((item) => TimedValue.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      rr: (json['rr'] as List? ?? [])
+          .map((item) => TimedValue.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      skinTemp: (json['skinTemp'] as List? ?? [])
+          .map((item) => TimedValue.fromJson(item as Map<String, dynamic>))
           .toList(),
       audit: (json['audit'] as List?)?.cast<String>() ?? [],
     );

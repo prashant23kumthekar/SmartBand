@@ -1,2 +1,2 @@
 # Load Zephyr board defconfig descriptions.
-osource "/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/Kconfig.defconfig"
+osource "/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/Kconfig.defconfig"

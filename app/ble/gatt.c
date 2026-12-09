@@ -9,6 +9,10 @@
  *                                                 reports motion
  *  Enter DFU fb5a0004-6c4b-4a5a-9f10-b1c2d3e4f500  write 0x01 → stay in
  *                                                 bootloader after reboot
+ *  HRV      fb5a0005  uint16 LE, RMSSD in 0.1 ms (0 = none)
+ *  RR       fb5a0006  uint16 LE, breaths/min × 10 (0 = none)
+ *  RHR      fb5a0007  uint8 bpm, quiet-burst rest HR (0 = none)
+ *  Skin T   fb5a0008  int16 LE, centi-degrees C
  */
 
 #include "gatt.h"
@@ -34,9 +38,21 @@ static const struct bt_uuid_128 moving_uuid =
 	BT_UUID_INIT_128(BT_UUID_128_ENCODE(0xfb5a0003, 0x6c4b, 0x4a5a, 0x9f10, 0xb1c2d3e4f500));
 static const struct bt_uuid_128 enter_dfu_uuid =
 	BT_UUID_INIT_128(BT_UUID_128_ENCODE(0xfb5a0004, 0x6c4b, 0x4a5a, 0x9f10, 0xb1c2d3e4f500));
+static const struct bt_uuid_128 hrv_uuid =
+	BT_UUID_INIT_128(BT_UUID_128_ENCODE(0xfb5a0005, 0x6c4b, 0x4a5a, 0x9f10, 0xb1c2d3e4f500));
+static const struct bt_uuid_128 rr_uuid =
+	BT_UUID_INIT_128(BT_UUID_128_ENCODE(0xfb5a0006, 0x6c4b, 0x4a5a, 0x9f10, 0xb1c2d3e4f500));
+static const struct bt_uuid_128 rhr_uuid =
+	BT_UUID_INIT_128(BT_UUID_128_ENCODE(0xfb5a0007, 0x6c4b, 0x4a5a, 0x9f10, 0xb1c2d3e4f500));
+static const struct bt_uuid_128 skin_uuid =
+	BT_UUID_INIT_128(BT_UUID_128_ENCODE(0xfb5a0008, 0x6c4b, 0x4a5a, 0x9f10, 0xb1c2d3e4f500));
 
 static bool steps_notify;
 static bool moving_notify;
+static bool hrv_notify;
+static bool rr_notify;
+static bool rhr_notify;
+static bool skin_notify;
 
 static void steps_ccc_changed(const struct bt_gatt_attr *attr, uint16_t value)
 {
@@ -48,6 +64,30 @@ static void moving_ccc_changed(const struct bt_gatt_attr *attr, uint16_t value)
 {
 	ARG_UNUSED(attr);
 	moving_notify = (value == BT_GATT_CCC_NOTIFY);
+}
+
+static void hrv_ccc_changed(const struct bt_gatt_attr *attr, uint16_t value)
+{
+	ARG_UNUSED(attr);
+	hrv_notify = (value == BT_GATT_CCC_NOTIFY);
+}
+
+static void rr_ccc_changed(const struct bt_gatt_attr *attr, uint16_t value)
+{
+	ARG_UNUSED(attr);
+	rr_notify = (value == BT_GATT_CCC_NOTIFY);
+}
+
+static void rhr_ccc_changed(const struct bt_gatt_attr *attr, uint16_t value)
+{
+	ARG_UNUSED(attr);
+	rhr_notify = (value == BT_GATT_CCC_NOTIFY);
+}
+
+static void skin_ccc_changed(const struct bt_gatt_attr *attr, uint16_t value)
+{
+	ARG_UNUSED(attr);
+	skin_notify = (value == BT_GATT_CCC_NOTIFY);
 }
 
 static ssize_t read_steps(struct bt_conn *conn, const struct bt_gatt_attr *attr,
@@ -104,6 +144,56 @@ static ssize_t read_moving(struct bt_conn *conn, const struct bt_gatt_attr *attr
 	return bt_gatt_attr_read(conn, attr, buf, len, offset, &moving, sizeof(moving));
 }
 
+static ssize_t read_hrv(struct bt_conn *conn, const struct bt_gatt_attr *attr,
+			void *buf, uint16_t len, uint16_t offset)
+{
+	uint16_t value;
+
+	ARG_UNUSED(attr);
+	k_mutex_lock(&band.lock, K_FOREVER);
+	value = sys_cpu_to_le16(band.hrv_rmssd_deci);
+	k_mutex_unlock(&band.lock);
+	return bt_gatt_attr_read(conn, attr, buf, len, offset, &value, sizeof(value));
+}
+
+static ssize_t read_rr(struct bt_conn *conn, const struct bt_gatt_attr *attr,
+		       void *buf, uint16_t len, uint16_t offset)
+{
+	uint16_t value;
+
+	ARG_UNUSED(attr);
+	k_mutex_lock(&band.lock, K_FOREVER);
+	value = sys_cpu_to_le16(band.rr_deci);
+	k_mutex_unlock(&band.lock);
+	return bt_gatt_attr_read(conn, attr, buf, len, offset, &value, sizeof(value));
+}
+
+static ssize_t read_rhr(struct bt_conn *conn, const struct bt_gatt_attr *attr,
+			void *buf, uint16_t len, uint16_t offset)
+{
+	uint8_t value;
+
+	ARG_UNUSED(attr);
+	k_mutex_lock(&band.lock, K_FOREVER);
+	value = band.rhr_bpm;
+	k_mutex_unlock(&band.lock);
+	return bt_gatt_attr_read(conn, attr, buf, len, offset, &value, sizeof(value));
+}
+
+static ssize_t read_skin(struct bt_conn *conn, const struct bt_gatt_attr *attr,
+			 void *buf, uint16_t len, uint16_t offset)
+{
+	int16_t value = 0;
+
+	ARG_UNUSED(attr);
+	k_mutex_lock(&band.lock, K_FOREVER);
+	if (band.skin_temp_present) {
+		value = sys_cpu_to_le16((uint16_t)band.skin_temp_centi);
+	}
+	k_mutex_unlock(&band.lock);
+	return bt_gatt_attr_read(conn, attr, buf, len, offset, &value, sizeof(value));
+}
+
 BT_GATT_SERVICE_DEFINE(activity_svc,
 	BT_GATT_PRIMARY_SERVICE(&activity_svc_uuid),
 	BT_GATT_CHARACTERISTIC(&steps_uuid.uuid,
@@ -114,6 +204,22 @@ BT_GATT_SERVICE_DEFINE(activity_svc,
 			       BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
 			       BT_GATT_PERM_READ, read_moving, NULL, NULL),
 	BT_GATT_CCC(moving_ccc_changed, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
+	BT_GATT_CHARACTERISTIC(&hrv_uuid.uuid,
+			       BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
+			       BT_GATT_PERM_READ, read_hrv, NULL, NULL),
+	BT_GATT_CCC(hrv_ccc_changed, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
+	BT_GATT_CHARACTERISTIC(&rr_uuid.uuid,
+			       BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
+			       BT_GATT_PERM_READ, read_rr, NULL, NULL),
+	BT_GATT_CCC(rr_ccc_changed, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
+	BT_GATT_CHARACTERISTIC(&rhr_uuid.uuid,
+			       BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
+			       BT_GATT_PERM_READ, read_rhr, NULL, NULL),
+	BT_GATT_CCC(rhr_ccc_changed, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
+	BT_GATT_CHARACTERISTIC(&skin_uuid.uuid,
+			       BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
+			       BT_GATT_PERM_READ, read_skin, NULL, NULL),
+	BT_GATT_CCC(skin_ccc_changed, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
 	BT_GATT_CHARACTERISTIC(&enter_dfu_uuid.uuid,
 			       BT_GATT_CHRC_WRITE,
 			       BT_GATT_PERM_WRITE, NULL, write_enter_dfu, NULL),
@@ -123,10 +229,22 @@ void gatt_activity_notify(void)
 {
 	uint32_t steps;
 	uint8_t moving;
+	uint16_t hrv;
+	uint16_t rr;
+	uint8_t rhr;
+	int16_t skin = 0;
+	bool skin_ok;
 
 	k_mutex_lock(&band.lock, K_FOREVER);
 	steps = sys_cpu_to_le32(band.steps);
 	moving = band.moving ? 1U : 0U;
+	hrv = sys_cpu_to_le16(band.hrv_rmssd_deci);
+	rr = sys_cpu_to_le16(band.rr_deci);
+	rhr = band.rhr_bpm;
+	skin_ok = band.skin_temp_present;
+	if (skin_ok) {
+		skin = sys_cpu_to_le16((uint16_t)band.skin_temp_centi);
+	}
 	k_mutex_unlock(&band.lock);
 
 	if (steps_notify) {
@@ -134,5 +252,17 @@ void gatt_activity_notify(void)
 	}
 	if (moving_notify) {
 		(void)bt_gatt_notify(NULL, &activity_svc.attrs[5], &moving, sizeof(moving));
+	}
+	if (hrv_notify) {
+		(void)bt_gatt_notify(NULL, &activity_svc.attrs[8], &hrv, sizeof(hrv));
+	}
+	if (rr_notify) {
+		(void)bt_gatt_notify(NULL, &activity_svc.attrs[11], &rr, sizeof(rr));
+	}
+	if (rhr_notify) {
+		(void)bt_gatt_notify(NULL, &activity_svc.attrs[14], &rhr, sizeof(rhr));
+	}
+	if (skin_notify && skin_ok) {
+		(void)bt_gatt_notify(NULL, &activity_svc.attrs[17], &skin, sizeof(skin));
 	}
 }

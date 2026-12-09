@@ -23,18 +23,21 @@ class MinuteSample {
     required this.bpm,
     this.artifact = false,
     this.workoutTypeId,
+    this.rest = false,
   });
 
   final DateTime time;
   final int bpm;
   final bool artifact;
   final String? workoutTypeId;
+  final bool rest;
 
   Map<String, Object?> toJson() => {
         't': time.toIso8601String(),
         'bpm': bpm,
         'artifact': artifact,
         'type': workoutTypeId,
+        'rest': rest,
       };
 
   static MinuteSample fromJson(Map<String, dynamic> json) {
@@ -43,6 +46,7 @@ class MinuteSample {
       bpm: json['bpm'] as int,
       artifact: json['artifact'] as bool? ?? false,
       workoutTypeId: json['type'] as String?,
+      rest: json['rest'] as bool? ?? false,
     );
   }
 }
@@ -157,6 +161,22 @@ int? credibleObservedMax(List<MinuteSample> samples, DateTime now) {
   return repeated.map((entry) => entry.key).reduce(math.max);
 }
 
+int restingHrBaseline(List<MinuteSample> samples, DateTime now) {
+  final cutoff = now.subtract(const Duration(days: 7));
+  final resting = samples
+      .where(
+        (sample) =>
+            sample.rest &&
+            !sample.time.isBefore(cutoff) &&
+            !isArtifactBpm(sample.bpm),
+      )
+      .map((sample) => sample.bpm)
+      .toList()
+    ..sort();
+  if (resting.isEmpty) return restingHr(samples, now);
+  return resting[resting.length ~/ 2];
+}
+
 int restingHr(List<MinuteSample> samples, DateTime now) {
   final cutoff = now.subtract(const Duration(days: 14));
   final resting = samples
@@ -243,7 +263,7 @@ CardioSummary summarizeCardio({
 }) {
   final observed = credibleObservedMax(samples, now);
   final maxHr = profile.resolvedMaxHr(observed);
-  final rest = restingHr(samples, now);
+  final rest = restingHrBaseline(samples, now);
   final today = DateTime(now.year, now.month, now.day);
 
   DayCardio dayAt(int daysAgo) {

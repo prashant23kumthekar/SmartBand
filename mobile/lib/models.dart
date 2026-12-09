@@ -32,6 +32,10 @@ class BandMetrics {
     this.battery,
     this.firmware,
     this.model,
+    this.hrvRmssdMs,
+    this.respiratoryRate,
+    this.rhrBpm,
+    this.skinTempC,
     List<HeartSample>? samples,
   }) : samples = samples ?? [];
 
@@ -41,6 +45,10 @@ class BandMetrics {
   int? battery;
   String? firmware;
   String? model;
+  double? hrvRmssdMs;
+  double? respiratoryRate;
+  int? rhrBpm;
+  double? skinTempC;
   final List<HeartSample> samples;
 
   HeartZone get zone => zoneFor(heartRate);
@@ -65,6 +73,10 @@ class BandIds {
   static const steps = 'fb5a0002-6c4b-4a5a-9f10-b1c2d3e4f500';
   static const moving = 'fb5a0003-6c4b-4a5a-9f10-b1c2d3e4f500';
   static const enterDfu = 'fb5a0004-6c4b-4a5a-9f10-b1c2d3e4f500';
+  static const hrv = 'fb5a0005-6c4b-4a5a-9f10-b1c2d3e4f500';
+  static const respiratory = 'fb5a0006-6c4b-4a5a-9f10-b1c2d3e4f500';
+  static const rhr = 'fb5a0007-6c4b-4a5a-9f10-b1c2d3e4f500';
+  static const skinTemp = 'fb5a0008-6c4b-4a5a-9f10-b1c2d3e4f500';
   static const advertisedName = 'SmartBand';
   static const dfuName = 'SmartBand-DFU';
   static const otaService = 'fb5a00e0-6c4b-4a5a-9f10-b1c2d3e4f500';

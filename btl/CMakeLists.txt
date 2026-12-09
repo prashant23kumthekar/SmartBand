@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# SmartBand BLE bootloader. Flash this first (SWD), then the application
-# which is linked into slot0 at 0x30000.
+# SmartBand BLE bootloader. Flash this first (SWD or UF2), then the
+# application which is linked into slot0 at 0x30000.
 
 cmake_minimum_required(VERSION 3.20.0)
 

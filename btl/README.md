@@ -22,18 +22,40 @@ This is not MCUboot. No SMP, no mcumgr, no sysbuild.
 | Trailer (end of slot0) | last 256 B | magic, size, version, SHA-256 |
 | Storage | 0xF8000 | 32 KB |
 
-## Build and first flash (SWD)
+## Build artifacts
 
-Adafruit UF2 is replaced. Use J-Link or a Raspberry Pi Debug Probe.
+Every btl build writes all of these under `build-btl/zephyr/` (same folder for ELF, HEX, and UF2):
+
+| File | Use |
+| --- | --- |
+| `zephyr.elf` | debug, `west debug` |
+| `zephyr.hex` | SWD / `west flash` |
+| `zephyr.bin` | BLE OTA payload for the **application** is the app `.bin`, not this |
+| `zephyr.uf2` | USB drag-and-drop on a Promicro that still has a UF2 drive |
+
+## Build (Promicro)
+
+One directory: `build-btl`. USB UF2, HEX, and ELF all land in `build-btl/zephyr/`.
 
 ```
-west build -p -b promicro_nrf52840/nrf52840 btl
-west flash
-west build -p -b promicro_nrf52840/nrf52840 app
-west flash
+west build -p -b promicro_nrf52840/nrf52840/uf2 -d build-btl btl
 ```
 
-nRF52840 DK: same commands with `-b nrf52840dk/nrf52840`.
+USB: double-reset until the mass-storage drive appears, then:
+
+```
+cp build-btl/zephyr/zephyr.uf2 /media/$USER/<UF2-VOLUME>/
+```
+
+SWD: `west flash -d build-btl`. Then build and flash `app`.
+
+nRF52840 DK (same `build-btl` folder, HEX/ELF; UF2 is still produced):
+
+```
+west build -p -b nrf52840dk/nrf52840 -d build-btl btl
+```
+
+The image is still linked at flash **0x0** (192 KB bootloader). After this lands, Adafruit UF2 is gone; later application updates use BLE DFU, not USB. Recover with SWD if the copy does not take.
 
 ## Stay in DFU
 

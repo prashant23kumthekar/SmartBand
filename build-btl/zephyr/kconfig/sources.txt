@@ -3,7 +3,7 @@
 /home/pk/git/SmartBand/build-btl/Kconfig/arch/Kconfig
 /home/pk/git/SmartBand/build-btl/Kconfig/boards/Kconfig
 /home/pk/git/SmartBand/build-btl/Kconfig/boards/Kconfig.defconfig
-/home/pk/git/SmartBand/build-btl/Kconfig/boards/Kconfig.nrf52840dk
+/home/pk/git/SmartBand/build-btl/Kconfig/boards/Kconfig.promicro_nrf52840
 /home/pk/git/SmartBand/build-btl/Kconfig/soc/Kconfig
 /home/pk/git/SmartBand/build-btl/Kconfig/soc/Kconfig.defconfig
 /home/pk/git/SmartBand/build-btl/Kconfig/soc/Kconfig.soc
@@ -49,8 +49,10 @@
 /home/pk/git/SmartBand/zephyr/boards/Kconfig
 /home/pk/git/SmartBand/zephyr/boards/Kconfig.v2
 /home/pk/git/SmartBand/zephyr/boards/Kconfig.whisper
-/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/Kconfig.defconfig
-/home/pk/git/SmartBand/zephyr/boards/nordic/nrf52840dk/Kconfig.nrf52840dk
+/home/pk/git/SmartBand/zephyr/boards/common/usb/Kconfig.cdc_acm_serial.defconfig
+/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/Kconfig
+/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/Kconfig.defconfig
+/home/pk/git/SmartBand/zephyr/boards/others/promicro_nrf52840/Kconfig.promicro_nrf52840
 /home/pk/git/SmartBand/zephyr/boards/shields/abrobot_esp32c3_oled/Kconfig.shield
 /home/pk/git/SmartBand/zephyr/boards/shields/adafruit_24lc32/Kconfig.shield
 /home/pk/git/SmartBand/zephyr/boards/shields/adafruit_2_8_tft_touch_v2/Kconfig.defconfig

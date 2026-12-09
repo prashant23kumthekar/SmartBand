@@ -7,6 +7,7 @@
  */
 
 #include "band.h"
+#include "rest_vitals.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -24,6 +25,7 @@
 #define LSM6DSO_REG_CTRL3_C  0x12
 #define LSM6DSO_REG_CTRL6_C  0x15
 #define LSM6DSO_REG_STATUS   0x1E
+#define LSM6DSO_REG_OUT_TEMP_L 0x20
 #define LSM6DSO_REG_OUTX_L_A 0x28
 
 /* 26 Hz, ±2 g. XL_HM_MODE = 1 selects the low-power accelerometer path. */
@@ -119,6 +121,21 @@ static int imu_read(int32_t *x, int32_t *y, int32_t *z)
 	return 0;
 }
 
+static int imu_read_temp(int16_t *centi)
+{
+	uint8_t raw[2];
+	int16_t sample;
+	int ret;
+
+	ret = i2c_burst_read_dt(&imu_i2c, LSM6DSO_REG_OUT_TEMP_L, raw, sizeof(raw));
+	if (ret < 0) {
+		return ret;
+	}
+	sample = (int16_t)((raw[1] << 8) | raw[0]);
+	*centi = lsm6dso_temp_centi(sample);
+	return 0;
+}
+
 static void imu_thread(void *p1, void *p2, void *p3)
 {
 	int32_t grav = 0;
@@ -127,6 +144,8 @@ static void imu_thread(void *p1, void *p2, void *p3)
 	uint8_t move_hold = 0;
 	int64_t last_step_ms = 0;
 	uint32_t ticks = 0;
+	int32_t temp_sum = 0;
+	int temp_n = 0;
 	int ret;
 
 	ARG_UNUSED(p1);
@@ -195,6 +214,32 @@ static void imu_thread(void *p1, void *p2, void *p3)
 		k_mutex_unlock(&band.lock);
 
 		ticks++;
+		if ((ticks % 52) == 0) {
+			bool ppg_active;
+			int16_t centi = 0;
+
+			k_mutex_lock(&band.lock, K_FOREVER);
+			ppg_active = band.ppg_active;
+			k_mutex_unlock(&band.lock);
+
+			if (!moving && !ppg_active && imu_read_temp(&centi) == 0) {
+				temp_sum += centi;
+				temp_n++;
+				if (temp_n >= 4) {
+					int16_t avg = (int16_t)(temp_sum / temp_n);
+
+					k_mutex_lock(&band.lock, K_FOREVER);
+					band.skin_temp_centi = avg;
+					band.skin_temp_present = true;
+					k_mutex_unlock(&band.lock);
+					temp_sum = 0;
+					temp_n = 0;
+				}
+			} else {
+				temp_sum = 0;
+				temp_n = 0;
+			}
+		}
 		if (stepped || (ticks % 26) == 0) {
 			printk("accel %d %d %d mm/s2 steps %u%s\n", x, y, z, steps,
 			       moving ? " moving" : "");
