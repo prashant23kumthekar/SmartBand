@@ -24,7 +24,7 @@ test: all
 
 python-test:
 	python3 python/hr_v0.py
-	cd python && python3 hr_v1.py && python3 hr_v2_experiment.py && python3 mobile_algos.py && python3 sleep_algos.py
+	cd python && python3 hr_v1.py && python3 hr_v2_experiment.py && python3 mobile_algos.py && python3 sleep_algos.py && python3 hrv_algos.py
 
 clean:
 	rm -rf $(BUILD)
