@@ -58,7 +58,7 @@ RmssdResult correctedRmssd(List<double> ibisMs,
 
 /// Lowest stable 10-minute mean HR overnight; null epochs = gaps.
 double? restingHr(List<double?> hrEpochsBpm,
-    {int epochS = 60, int windowMin = 10}) {
+    {int epochS = 60, int windowMin = 5}) {
   final w = windowMin * 60 ~/ epochS;
   double? best;
   for (var i = 0; i + w <= hrEpochsBpm.length; i++) {

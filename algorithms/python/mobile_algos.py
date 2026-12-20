@@ -52,7 +52,7 @@ def corrected_rmssd(ibis_ms, quality=None, min_yield=0.90):
     return rmssd(out), yield_frac, corrected / len(seq)
 
 
-def resting_hr(hr_epochs_bpm, epoch_s=60, window_min=10):
+def resting_hr(hr_epochs_bpm, epoch_s=60, window_min=5):
     """Lowest stable window mean; ignores gaps (None)."""
     w = window_min * 60 // epoch_s
     best = None
