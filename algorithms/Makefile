@@ -3,7 +3,7 @@ CFLAGS  ?= -O2 -Wall -Wextra -std=c99
 LDLIBS  := -lm
 BUILD   := build
 
-all: $(BUILD)/test_hr_scenarios $(BUILD)/test_hr_unit
+all: $(BUILD)/test_hr_scenarios $(BUILD)/test_hr_unit $(BUILD)/test_hr_v1_tracker
 
 $(BUILD):
 	mkdir -p $(BUILD)
@@ -14,12 +14,17 @@ $(BUILD)/test_hr_scenarios: src/hr/hr_v0.c tests/test_hr_scenarios.c | $(BUILD)
 $(BUILD)/test_hr_unit: src/hr/hr_v0.c tests/test_hr_unit.c | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
 
+$(BUILD)/test_hr_v1_tracker: src/hr/hr_v1.c tests/test_hr_v1_tracker.c | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+
 test: all
 	./$(BUILD)/test_hr_unit
+	./$(BUILD)/test_hr_v1_tracker
 	./$(BUILD)/test_hr_scenarios
 
 python-test:
 	python3 python/hr_v0.py
+	cd python && python3 hr_v1.py && python3 hr_v2_experiment.py && python3 mobile_algos.py
 
 clean:
 	rm -rf $(BUILD)

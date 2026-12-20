@@ -10,8 +10,11 @@ value reported, never a guessed value.
 ```
 src/hr/     HR engine (portable C99, no heap/OS - Zephyr-ready)
 tests/      Linux test harness: unit tests + synthetic scenarios
-python/     Python reference prototype (numpy/scipy)
-docs/       HR engine design, PPG software/algorithm architecture
+python/     Python reference prototypes (numpy/scipy): HR v0/v1,
+            NLMS v2 experiment, mobile-side algorithms
+mobile/     Dart mirror of mobile algorithms (Flutter app)
+docs/       HR engine design, PPG architecture, R&D analysis,
+            mobile algorithm design
 ```
 
 ## Build & test (Linux)
@@ -41,3 +44,20 @@ cancellation work. See `docs/hr-engine-design.md`.
 - v1: channel quality/fusion, tracker, calibrated confidence
 - v2: IMU motion cancellation, cadence-lock rejection
 - Then: IBI/HRV, sleep/steps, SpO2 — each gated before any claim
+
+## HR v1 / v2 R&D (20 Dec 2026)
+
+v1 adds candidate scoring, cadence penalty and an alpha-beta
+tracker (C: `src/hr/hr_v1.c`): ramp lag error 4.80 -> 0.98 bpm.
+Cadence-lock within one spectral resolution cell needs IMU
+reference: NLMS adaptive cancellation experiment breaks it
+(3.00 -> 0.30 bpm) but destroys HR when HR exactly equals
+cadence — adaptation guard required. Full analysis:
+`docs/rnd-analysis-2026-12-20.md`.
+
+## Mobile-side algorithms
+
+RMSSD with yield gate + artefact correction, resting HR,
+sleep/wake epochs, explainable recovery score vs personal
+baseline. Python reference + Dart mirror; design in
+`docs/mobile-algorithm-design.md`.
