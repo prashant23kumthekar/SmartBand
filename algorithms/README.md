@@ -61,3 +61,6 @@ RMSSD with yield gate + artefact correction, resting HR,
 sleep/wake epochs, explainable recovery score vs personal
 baseline. Python reference + Dart mirror; design in
 `docs/mobile-algorithm-design.md`.
+
+
+Rev B v0.6 alignment: slew clamp 3 bpm/s, cadence band 6 bpm, HRV 90% yield gate; new `src/common/band_types.h`, `src/ppg/dsp_ppg`, `src/ppg/alg_sqi` with host tests. See `docs/REVB_V06_ALIGNMENT.md` at repo root.

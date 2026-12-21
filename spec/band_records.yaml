@@ -1,0 +1,40 @@
+# Shared record schema, Rev B v0.6 plan §7.2. Generate firmware and
+# app codecs from this file; do not hand-edit generated headers.
+# Little-endian, versioned. Invalid codes distinct from saturation;
+# encoders saturate-then-flag, never wrap.
+header:
+  fields:
+    - {name: type, type: uint8}
+    - {name: ver, type: uint8}
+    - {name: len, type: uint16}      # payload bytes
+    - {name: seq, type: uint32}      # monotonic, never reused
+    - {name: utc_s, type: uint32}
+  trailer: crc16
+records:
+  - {type: 0x01, name: MINUTE_STATS, ver: 2, rate: "1/min",
+     fields: [hr_avg, hr_min, hr_max, sqi_pct, steps_delta, activity_class,
+              kcal_x10, wear_pct, rmssd_ms, spo2, resp_x10, battery_pct,
+              pi_x10, fit, prox_pct],
+     widths: {rmssd_ms: uint16, resp_x10: uint16, steps_delta: uint16,
+              hr_avg: uint8, spo2: uint8},
+     invalid: {rmssd_ms: 0xFFFF, resp_x10: 0xFFFF, hr_avg: 0xFF, spo2: 0xFF}}
+  - {type: 0x02, name: SLEEP_EPOCH, rate: "1/min asleep", epoch_s: 60,
+     fields: [activity_count, hr, rmssd_ms, resp_x10, wear],
+     widths: {rmssd_ms: uint16, resp_x10: uint16}}
+  - {type: 0x03, name: WORKOUT_SUMMARY, fields: [start, duration, type, hr_zones, steps, kcal]}
+  - {type: 0x04, name: EVENT, fields: [kind, detail]}
+  - {type: 0x05, name: SPOT_SPO2, fields: [spo2, pulse_rate, pi_x10, quality]}
+  - {type: 0x06, name: RAW_CHUNK, note: "debug builds only"}
+  - {type: 0x07, name: VASCULAR_SUMMARY, fields: [stiff_index, refl_index, aging_index, amp_ratio, rise_ms, quality, beats_used]}
+  - {type: 0x08, name: RHYTHM_EVENT, fields: [start_utc, duration_s, p_irregular_x100, windows, strip_id]}
+  - {type: 0x09, name: FIT_EVENT, fields: [status, pi1, pi2, ambient_frac]}
+  - {type: 0x0A, name: LIGHT_HOURLY, fields: [mean_index, max_index]}
+  - {type: 0x0B, name: SKIN_TEMP, fields: [temp_c_x100, deviation_x100]}
+  - {type: 0x0C, name: BREATH_SUMMARY, fields: [events_per_hour, median_spo2, min_spo2, resp_variability]}
+  - {type: 0x0D, name: RAW_PPG_V2, note: "dual-PD frames + exposure map, strips/dev"}
+ibi_logging:
+  note: "Overnight + rhythm strips: ts offset, ibi_ms uint16, confidence,
+         timing-uncertainty class, wear/motion flags (§7.2)."
+sync:
+  protocol: "at-least-once, idempotent, dedupe by (device_id, seq);
+             band frees flash only after app commit (ERASE_UPTO)"

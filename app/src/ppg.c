@@ -1,3 +1,9 @@
+/* LEGACY (prototype hardware): MAX30102 prototype PPG path.
+ * Rev B product is screenless with MAX86141 AFE — see
+ * doc/SmartBand_Software_Plan_RevB_v0.6.docx (plan) and
+ * app/drivers/max86141/ (new driver skeleton). Kept because this
+ * is the only working firmware for the current prototype board;
+ * do not extend for Rev B features. */
 /*
  * SPDX-License-Identifier: Apache-2.0
  *

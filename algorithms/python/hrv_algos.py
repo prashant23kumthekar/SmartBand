@@ -117,7 +117,7 @@ def main():
         med = np.median(ibis)
         quality = np.where(np.abs(ibis - med) / med > 0.25, 0.1, quality)
         corr, y, _ = corrected_rmssd(list(ibis), quality=list(quality),
-                                     min_yield=0.5)
+                                     min_yield=0.90  # Rev B v0.6 §5.6: 90% valid-beat yield gate)
         print(f"100 Hz + {bursts} bursts, IMU-gated        "
               f"RMSSD {corr:.1f}  yield {y:.0%}")
     print("\ngate: RMSSD error <=10%, >=95% beats in gated windows")

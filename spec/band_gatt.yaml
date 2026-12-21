@@ -1,0 +1,41 @@
+# Shared BLE GATT/command schema, Rev B v0.6 plan §7.1.
+# Generate firmware and app tables from this file.
+advertising: {idle_interval_s: [1, 2], privacy: resolvable_private_address}
+connection: {idle_interval_ms: [500, 1000], slave_latency: 4,
+             sync_interval_ms: [30, 50], phy: 2M, att_mtu: 247}
+services:
+  - {name: HeartRate, uuid: 0x180D, chars: [{name: HRMeasurement, uuid: 0x2A37, props: [notify]},
+                                           {name: BodySensorLocation, uuid: 0x2A38, value: wrist}],
+     note: "HR-broadcast/workout mode only"}
+  - {name: Battery, uuid: 0x180F, chars: [{name: BatteryLevel, uuid: 0x2A19, props: [notify]}]}
+  - {name: DeviceInformation, uuid: 0x180A}
+  - {name: CurrentTime, uuid: 0x1805, chars: [{name: CurrentTime, uuid: 0x2A2B, props: [write]}]}
+  - {name: PulseOximeter, uuid: 0x1822, optional: true}
+  - {name: BandService, uuid: vendor-128bit, security: "encrypted+authenticated, bonded only",
+     chars: [{name: CMD, props: [write]}, {name: EVT, props: [notify]},
+             {name: DATA, props: [notify]}, {name: LIVE, props: [notify]},
+             {name: CONFIG, props: [read, write]},
+             {name: DEBUG_RAW, props: [notify], note: "dev builds only"}]}
+  - {name: DFU_SMP, uuid: vendor, note: "Zephyr SMP/mcumgr, same bond"}
+commands:  # every command: 1-byte req_id -> EVT{req_id, status, payload}
+  - GET_INFO
+  - SET_TIME
+  - SET_PROFILE
+  - START_WORKOUT
+  - STOP_WORKOUT
+  - START_SPOT_SPO2
+  - SET_ALARMS
+  - SET_GOALS
+  - FIND_BAND
+  - SYNC_BEGIN   # (from_seq)
+  - SYNC_ACK     # (seq)
+  - ERASE_UPTO   # (seq)
+  - ENTER_DFU
+  - FACTORY_RESET
+  - SET_OPTICAL_CFG
+  - START_FIT_CHECK
+  - START_RHYTHM_SPOT
+  - READ_STRIP   # (strip_id)
+  - SET_PROX_THRESH
+gating: "Rhythm/fall capture commands exist in v1; user-facing claim
+         notifications stay disabled until validation gates pass (§12)."

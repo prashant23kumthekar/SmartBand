@@ -12,3 +12,16 @@ twister-out*/
 .cache/
 *.pyc
 __pycache__/
+/build-app/
+build-*/
+*.elf
+*.hex
+*.bin
+*.o
+*.a
+*.map
+compile_commands.json
+.ninja_deps
+.ninja_log
+CMakeCache.txt
+CMakeFiles/

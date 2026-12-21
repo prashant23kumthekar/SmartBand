@@ -2,7 +2,7 @@
 
 #include <math.h>
 
-#define SLEW_BPM_S   8.0f
+#define SLEW_BPM_S   3.0f /* Rev B v0.6 §5.4: sustained physiological slew clamp ~3 bpm/s */
 #define WINDOW_LAG_S 4.0f /* 8 s window centre is 4 s behind its end */
 #define CONF_MIN     0.15f
 
@@ -26,7 +26,7 @@ hr_v1_output_t hr_v1_tracker_update(hr_v1_tracker_t *t,
     hr_v1_output_t out;
     out.confidence = measured_conf;
     if (cadence_spm > 0.0f &&
-        fabsf(measured_bpm - cadence_spm) <= 3.0f) {
+        fabsf(measured_bpm - cadence_spm) < 6.0f /* §5.3 cadence-proximity band */) {
         out.confidence *= 0.6f; /* may be cadence, not pulse */
     }
 

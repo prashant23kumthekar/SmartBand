@@ -1,0 +1,21 @@
+/* Rev B board overlay fragment (screenless): MAX86141 on spi3 at
+ * 8 MHz, LSM6DSO/PMIC on I2C. Pin numbers are placeholders from the
+ * plan (§4.1.1) — set from the Rev B schematic before use.
+ * Not wired into the legacy prototype build. */
+/ {
+	chosen {
+		/* no zephyr,display: Rev B is screenless */
+	};
+};
+
+&spi3 {
+	status = "okay";
+	cs-gpios = <&gpio0 5 GPIO_ACTIVE_LOW>;
+
+	max86141: max86141@0 {
+		compatible = "maxim,max86141";
+		reg = <0>;
+		spi-max-frequency = <8000000>; /* 8 MHz: halves t_acq drain vs 4 MHz */
+		int-gpios = <&gpio0 12 GPIO_ACTIVE_LOW>;
+	};
+};

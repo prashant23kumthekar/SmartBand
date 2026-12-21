@@ -286,3 +286,20 @@ DK P1.10 and P0.04 are not on this header, so the overlay does not keep them.
 ## BLE
 
 The same image advertises as `SmartBand`. nRF Connect can read Heart Rate, Battery, Device Information, and a custom activity service (`fb5a0001-6c4b-4a5a-9f10-b1c2d3e4f500`) with a step count and a moving flag. Enabling notifications on those characteristics streams live values. Pairing is not required.
+
+
+## Rev B (screenless, MAX86141)
+
+Product direction is defined by `SmartBand_Software_Plan_RevB_v0.6.docx`
+(screenless band, nRF52840 + MAX86141 optical AFE + LSM6DSO, no
+subscription, accuracy-gated publishing). Branch `revb-v06-alignment`
+aligns code with that plan: pure-C algorithms in `algorithms/`
+(SQI gating, alpha-beta HR tracker, NLMS cadence guard, 90% HRV yield
+gate, 1-min Cole-Kripke epochs), MAX86141 driver skeleton in
+`app/drivers/max86141/`, shared schemas in `spec/`
+(`band_records.yaml`, `band_gatt.yaml`), and cleanup notes in
+`docs/REVB_V06_ALIGNMENT.md`.
+
+The existing `app/` firmware (MAX30102 + SSD1306 OLED) is the legacy
+prototype for current hardware and is kept working; it is not the
+Rev B product firmware.

@@ -3,7 +3,7 @@ CFLAGS  ?= -O2 -Wall -Wextra -std=c99
 LDLIBS  := -lm
 BUILD   := build
 
-all: $(BUILD)/test_hr_scenarios $(BUILD)/test_hr_unit $(BUILD)/test_hr_v1_tracker
+all: $(BUILD)/test_hr_scenarios $(BUILD)/test_hr_unit $(BUILD)/test_hr_v1_tracker $(BUILD)/test_dsp_ppg_sqi
 
 $(BUILD):
 	mkdir -p $(BUILD)
@@ -17,7 +17,11 @@ $(BUILD)/test_hr_unit: src/hr/hr_v0.c tests/test_hr_unit.c | $(BUILD)
 $(BUILD)/test_hr_v1_tracker: src/hr/hr_v1.c tests/test_hr_v1_tracker.c | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
 
+$(BUILD)/test_dsp_ppg_sqi: src/ppg/dsp_ppg.c src/ppg/alg_sqi.c tests/test_dsp_ppg_sqi.c | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+
 test: all
+	./$(BUILD)/test_dsp_ppg_sqi
 	./$(BUILD)/test_hr_unit
 	./$(BUILD)/test_hr_v1_tracker
 	./$(BUILD)/test_hr_scenarios
