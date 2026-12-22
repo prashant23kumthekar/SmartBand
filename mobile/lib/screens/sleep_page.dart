@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:smartband_companion/health/engine.dart';
 import 'package:smartband_companion/health/sleep.dart';
 import 'package:smartband_companion/theme.dart';
-import 'package:smartband_companion/widgets.dart';
 
 class SleepPage extends StatelessWidget {
   const SleepPage({super.key, required this.health});

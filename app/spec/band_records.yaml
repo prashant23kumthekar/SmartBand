@@ -1,0 +1,90 @@
+# SmartBand record spec - mirrors platform/store_log.h (plan ch.7, 33, 39).
+# Wire: header 12 B LE + payload + crc16-CCITT (poly 0x1021, init 0xFFFF)
+# over header+payload. Records never cross a 4096 B NOR sector.
+header:
+  size: 12
+  fields:
+    - {name: type,  type: u8}
+    - {name: ver,   type: u8}
+    - {name: len,   type: u16le}   # payload bytes
+    - {name: seq,   type: u32le}   # monotonic, never reused
+    - {name: utc_s, type: u32le}
+  trailer: {name: crc16, type: u16le, algorithm: crc16-ccitt-false}
+flash:
+  bytes: 4194304        # 4 MB QSPI NOR (v0.6)
+  sector_bytes: 4096
+records:
+  - type: 0x01
+    name: MINUTE_STATS
+    ver: 2
+    payload_len: 19
+    rate: 1/min
+    fields:
+      - {name: hr_avg, type: u8}
+      - {name: hr_min, type: u8}
+      - {name: hr_max, type: u8}
+      - {name: sqi, type: u8}
+      - {name: steps, type: u16le}
+      - {name: activity_class, type: u8}  # act_class_t
+      - {name: kcal_x10, type: u16le}
+      - {name: wear_pct, type: u8}
+      - {name: rmssd_ms, type: u16le}
+      - {name: spo2, type: u8}             # 0xFF = invalid
+      - {name: resp_x10, type: u16le}
+      - {name: battery_pct, type: u8}
+      - {name: pi_x10, type: u8}           # v2 addition
+      - {name: fit, type: u8}              # v2: fit_class_t
+      - {name: prox_pct, type: u8}         # v2 addition
+  - {type: 0x02, name: SLEEP_EPOCH, ver: 1, payload_len: 10, rate: 2/min-asleep,
+     fields: [stage:u8, conf:u8, act_count:u16le, hr:u8, rmssd_ms:u16le,
+              wear:u8, reserved:u16le]}
+  - {type: 0x03, name: WORKOUT_SUMMARY, ver: 1, rate: per-workout,
+     fields: [start_utc:u32le, duration_s:u16le, kind:u8, hr_zones:u16le_x5,
+              steps:u32le, kcal_x10:u16le]}
+  - type: 0x04
+    name: EVENT
+    ver: 1
+    payload_len: 14
+    rate: on-event
+    fields:
+      - {name: code, type: u16le}   # fall/alarm/charge/reboot/fault
+      - {name: arg, type: u32le}
+      - {name: t_us, type: u64le}
+  - {type: 0x05, name: SPOT_SPO2, ver: 1, rate: on-request,
+     fields: [spo2:u8, pulse_rate:u8, pi_x10:u8, quality:u8]}
+  - {type: 0x06, name: RAW_CHUNK, ver: 1, rate: dev-builds-only,
+     fields: [samples:bytes]}
+  - {type: 0x07, name: VASCULAR_SUMMARY, ver: 1, rate: 5min-rest-sleep,
+     fields: [stiffness_index:u16le, reflection_index:u8, aging_index:u8,
+              amp_ratio_x100:u16le, rise_ms:u16le, quality:u8, beats:u16le]}
+  - {type: 0x08, name: RHYTHM_EVENT, ver: 1, rate: on-event,
+     fields: [start_utc:u32le, duration_s:u16le, p_irregular_x100:u16le,
+              windows:u8, strip_id:u32le]}
+  - {type: 0x09, name: FIT_EVENT, ver: 1, rate: on-check,
+     fields: [status:u8, pi1_x100:u16le, pi2_x100:u16le, ambient_pct:u8]}
+  - {type: 0x0A, name: LIGHT_HOURLY, ver: 1, rate: hourly,
+     fields: [mean_index:u16le, max_index:u16le]}
+  - {type: 0x0B, name: SKIN_TEMP, ver: 1, rate: 5min-sleep,
+     fields: [temp_c_x100:i16le, deviation_c_x100:i16le]}
+  - {type: 0x0C, name: BREATH_SUMMARY, ver: 1, rate: nightly,
+     fields: [events_per_hour_x10:u16le, median_spo2:u8, min_spo2:u8,
+              resp_variability_x10:u16le]}
+  - {type: 0x0D, name: RAW_PPG_V2, ver: 1, rate: dev-strips,
+     fields: [exposure_map:u8, pd_mask:u8, frames:bytes]}
+  - type: 0x0E
+    name: GAP
+    ver: 1
+    payload_len: 13
+    rate: on-data-loss
+    fields:
+      - {name: from_seq, type: u32le}
+      - {name: to_seq, type: u32le}
+      - {name: dropped, type: u32le}
+      - {name: reason, type: u8}  # 1=overwrite 2=fifo-ovf 3=power-loss
+sync:
+  protocol: at-least-once-idempotent
+  dedup_key: [device_id, seq]
+  chunk_header: [seq_first:u32le, seq_last:u32le, payload_len:u16le, flags:u8]
+  chunk_trailer: crc16-ccitt-false
+  window_chunks: 16
+  erase_only_after: ERASE_UPTO

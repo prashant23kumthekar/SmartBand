@@ -483,3 +483,305 @@ def revoke(device_id: str, db: Db, authorization: str | None = Header(default=No
     db.add(AuditLog(actor="admin", action="revoke", detail=device_id))
     db.commit()
     return {"ok": True, "revoked": True}
+
+
+# --- Plan ch.14 cloud additions + ch.39 raw-strip pipeline -----------------
+# Already present above (ch.14 firmware registry): admin device registry,
+# release upload/publish/withdraw with channels, staged rollouts by percent
+# and allowlist, device telemetry, update status. Added here, previously
+# absent: record ingestion (idempotent upsert on (device_id, seq)), consent
+# ledger, per-device data export/deletion, consented raw-strip pipeline.
+# Not added: OIDC user auth and the ML/model registry (ch.14/39) - those
+# need an identity-provider / product decision; device-token auth is reused.
+
+import base64 as _base64
+import binascii as _binascii
+
+from smartband_ota.db import ConsentLedger, IngestedRecord, RawStrip
+
+CONSENT_PURPOSES = ("health_records", "raw_strip", "telemetry")
+MAX_RECORD_BATCH = 1000
+MAX_RAW_STRIP_BYTES = 1024 * 1024
+
+
+class RecordIn(BaseModel):
+    seq: int = Field(ge=0)
+    type: int = Field(ge=0x01, le=0x0D)
+    ver: int = Field(default=1, ge=0, le=255)
+    utc_s: int = Field(default=0, ge=0)
+    payload_b64: str = ""
+
+
+class RecordsBody(BaseModel):
+    records: list[RecordIn] = Field(min_length=1, max_length=MAX_RECORD_BATCH)
+
+
+class ConsentBody(BaseModel):
+    purpose: str
+    granted: bool
+    policy_version: str = ""
+
+
+class RawStripBody(BaseModel):
+    strip_id: str = Field(min_length=1, max_length=64)
+    reason: str = ""
+    payload_b64: str
+
+
+def _consent_granted(db: Session, device_id: str, purpose: str) -> bool:
+    row = (
+        db.query(ConsentLedger)
+        .filter(
+            ConsentLedger.device_id == device_id,
+            ConsentLedger.purpose == purpose,
+        )
+        .order_by(ConsentLedger.id.desc())
+        .first()
+    )
+    return bool(row and row.granted)
+
+
+def _decode_b64(value: str, request_id: str) -> bytes | JSONResponse:
+    try:
+        return _base64.b64decode(value, validate=True)
+    except (_binascii.Error, ValueError):
+        return _fail(400, "E-001", "invalid base64 payload", request_id)
+
+
+@app.post("/api/v1/devices/{device_id}/consent")
+def set_consent(
+    request: Request,
+    device_id: str,
+    body: ConsentBody,
+    db: Db,
+    authorization: str | None = Header(default=None),
+):
+    request_id = request.state.request_id
+    if _device(db, device_id, authorization) is None:
+        return _fail(401, "E-012", "revoked or unknown device", request_id)
+    if body.purpose not in CONSENT_PURPOSES:
+        return _fail(400, "E-001", f"unknown consent purpose {body.purpose}", request_id)
+    db.add(
+        ConsentLedger(
+            device_id=device_id,
+            purpose=body.purpose,
+            granted=body.granted,
+            policy_version=body.policy_version,
+        )
+    )
+    db.add(
+        AuditLog(
+            actor=device_id,
+            action="consent",
+            detail=f"{body.purpose}={'granted' if body.granted else 'revoked'}",
+        )
+    )
+    db.commit()
+    return {"ok": True, "purpose": body.purpose, "granted": body.granted,
+            "request_id": request_id}
+
+
+@app.get("/api/v1/devices/{device_id}/consent")
+def get_consent(
+    request: Request,
+    device_id: str,
+    db: Db,
+    authorization: str | None = Header(default=None),
+):
+    request_id = request.state.request_id
+    if _device(db, device_id, authorization) is None:
+        return _fail(401, "E-012", "revoked or unknown device", request_id)
+    return {
+        "consent": {p: _consent_granted(db, device_id, p) for p in CONSENT_PURPOSES},
+        "request_id": request_id,
+    }
+
+
+@app.post("/api/v1/devices/{device_id}/records")
+def ingest_records(
+    request: Request,
+    device_id: str,
+    body: RecordsBody,
+    db: Db,
+    authorization: str | None = Header(default=None),
+):
+    """Idempotent ingestion upsert on (device_id, seq) (plan ch.13/14).
+
+    Re-uploading a batch is safe: existing seqs count as duplicates and are
+    left untouched, so the phone's upload queue can retry freely.
+    """
+    request_id = request.state.request_id
+    _rate_limit(f"ingest:{device_id}", 120)
+    if _device(db, device_id, authorization) is None:
+        return _fail(401, "E-012", "revoked or unknown device", request_id)
+    if not _consent_granted(db, device_id, "health_records"):
+        return _fail(403, "E-012", "health_records consent not granted", request_id)
+    accepted = 0
+    duplicates = 0
+    for record in body.records:
+        payload = _decode_b64(record.payload_b64, request_id)
+        if isinstance(payload, JSONResponse):
+            db.rollback()
+            return payload
+        exists = (
+            db.query(IngestedRecord)
+            .filter(
+                IngestedRecord.device_id == device_id,
+                IngestedRecord.seq == record.seq,
+            )
+            .first()
+        )
+        if exists is not None:
+            duplicates += 1
+            continue
+        db.add(
+            IngestedRecord(
+                device_id=device_id,
+                seq=record.seq,
+                record_type=record.type,
+                record_ver=record.ver,
+                utc_s=record.utc_s,
+                payload=payload,
+            )
+        )
+        accepted += 1
+    db.commit()
+    last_seq = (
+        db.query(IngestedRecord.seq)
+        .filter(IngestedRecord.device_id == device_id)
+        .order_by(IngestedRecord.seq.desc())
+        .first()
+    )
+    return {
+        "ok": True,
+        "accepted": accepted,
+        "duplicates": duplicates,
+        "last_seq": last_seq[0] if last_seq else None,
+        "request_id": request_id,
+    }
+
+
+@app.get("/api/v1/devices/{device_id}/records")
+def export_records(
+    request: Request,
+    device_id: str,
+    db: Db,
+    from_seq: int = 0,
+    limit: int = 500,
+    authorization: str | None = Header(default=None),
+):
+    """Data export (privacy centre, plan ch.12/14): oldest first, paged by seq."""
+    request_id = request.state.request_id
+    if _device(db, device_id, authorization) is None:
+        return _fail(401, "E-012", "revoked or unknown device", request_id)
+    limit = max(1, min(limit, MAX_RECORD_BATCH))
+    rows = (
+        db.query(IngestedRecord)
+        .filter(
+            IngestedRecord.device_id == device_id,
+            IngestedRecord.seq >= from_seq,
+        )
+        .order_by(IngestedRecord.seq)
+        .limit(limit)
+        .all()
+    )
+    return {
+        "records": [
+            {
+                "seq": r.seq,
+                "type": r.record_type,
+                "ver": r.record_ver,
+                "utc_s": r.utc_s,
+                "payload_b64": _base64.b64encode(r.payload or b"").decode("ascii"),
+            }
+            for r in rows
+        ],
+        "request_id": request_id,
+    }
+
+
+@app.delete("/api/v1/devices/{device_id}/data")
+def delete_device_data(
+    request: Request,
+    device_id: str,
+    db: Db,
+    authorization: str | None = Header(default=None),
+):
+    """Per-user/device deletion (plan ch.14, DPDP/GDPR): records, raw strips
+    and consent history. The device registration itself is admin-revoked
+    separately so deletion cannot be used to escape a revocation."""
+    request_id = request.state.request_id
+    if _device(db, device_id, authorization) is None:
+        return _fail(401, "E-012", "revoked or unknown device", request_id)
+    counts = {}
+    for model, name in (
+        (IngestedRecord, "records"),
+        (RawStrip, "raw_strips"),
+        (ConsentLedger, "consent_entries"),
+    ):
+        counts[name] = (
+            db.query(model).filter(model.device_id == device_id).delete()
+        )
+    db.add(AuditLog(actor=device_id, action="delete_data", detail=str(counts)))
+    db.commit()
+    return {"ok": True, "deleted": counts, "request_id": request_id}
+
+
+@app.post("/api/v1/devices/{device_id}/raw-strips")
+def upload_raw_strip(
+    request: Request,
+    device_id: str,
+    body: RawStripBody,
+    db: Db,
+    authorization: str | None = Header(default=None),
+):
+    """Consented raw-strip pipeline (plan ch.39): separate consent purpose,
+    separate storage, idempotent on (device_id, strip_id)."""
+    request_id = request.state.request_id
+    _rate_limit(f"strip:{device_id}", 60)
+    if _device(db, device_id, authorization) is None:
+        return _fail(401, "E-012", "revoked or unknown device", request_id)
+    if not _consent_granted(db, device_id, "raw_strip"):
+        return _fail(403, "E-012", "raw_strip consent not granted", request_id)
+    payload = _decode_b64(body.payload_b64, request_id)
+    if isinstance(payload, JSONResponse):
+        return payload
+    if len(payload) > MAX_RAW_STRIP_BYTES:
+        return _fail(400, "E-001", "raw strip too large", request_id)
+    exists = (
+        db.query(RawStrip)
+        .filter(RawStrip.device_id == device_id, RawStrip.strip_id == body.strip_id)
+        .first()
+    )
+    if exists is not None:
+        return {"ok": True, "duplicate": True, "strip_id": body.strip_id,
+                "request_id": request_id}
+    db.add(
+        RawStrip(
+            device_id=device_id,
+            strip_id=body.strip_id,
+            reason=body.reason,
+            payload=payload,
+        )
+    )
+    db.commit()
+    return {"ok": True, "duplicate": False, "strip_id": body.strip_id,
+            "request_id": request_id}
+
+
+@app.delete("/api/v1/devices/{device_id}/raw-strips")
+def delete_raw_strips(
+    request: Request,
+    device_id: str,
+    db: Db,
+    authorization: str | None = Header(default=None),
+):
+    """One-tap raw-strip delete (plan ch.39), independent of record data."""
+    request_id = request.state.request_id
+    if _device(db, device_id, authorization) is None:
+        return _fail(401, "E-012", "revoked or unknown device", request_id)
+    deleted = db.query(RawStrip).filter(RawStrip.device_id == device_id).delete()
+    db.add(AuditLog(actor=device_id, action="delete_raw_strips",
+                    detail=str(deleted)))
+    db.commit()
+    return {"ok": True, "deleted": deleted, "request_id": request_id}

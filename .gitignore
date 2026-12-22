@@ -12,3 +12,4 @@ twister-out*/
 .cache/
 *.pyc
 __pycache__/
+/build-app/
