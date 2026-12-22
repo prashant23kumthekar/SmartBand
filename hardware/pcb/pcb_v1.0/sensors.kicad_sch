@@ -401,17 +401,7 @@
   (number "2" (effects (font (size 0.8 0.8))))
 ))
 )
-  )
-(symbol (lib_id "Device:R_V") (at 40 30 0) (unit 1)
-  (in_bom yes) (on_board yes) (dnp no)
-  (uuid 90577c3b-8d47-4a6e-b232-522af4edb923)
-  (property "Reference" "R4" (at 40 27.46 0) (effects (font (size 1.27 1.27))))
-(property "Value" "2.2k" (at 40 32.54 0) (effects (font (size 1.27 1.27))))
-(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 40 30 0) (effects (font (size 1.27 1.27)) hide))
-(property "Datasheet" "~" (at 40 30 0) (effects (font (size 1.27 1.27)) hide))
-
-  (pin "1" (uuid c225830a-3836-40da-b29f-ce536a4624e3)) (pin "2" (uuid 14d94740-afeb-4009-ba18-21bcfb231a85))
-  (instances (project "smartband" (path "/a1b2c3d4-1111-4111-8111-111111111111/d1b2c3d4-4444-4444-8444-444444444444" (reference "R4") (unit 1))))
+  
 (symbol "Device:R2" (pin_names (offset 0.254)) (in_bom yes) (on_board yes)
   (property "Reference" "U" (at -7.62 2.54 0) (effects (font (size 1.27 1.27))))
   (property "Value" "R2" (at 7.62 2.54 0) (effects (font (size 1.27 1.27))))
@@ -423,7 +413,6 @@
     (pin passive line (at 12.7 0.0 180) (length 2.54) (name "2" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
   )
 )
-
 (symbol "Device:C2" (pin_names (offset 0.254)) (in_bom yes) (on_board yes)
   (property "Reference" "U" (at -7.62 2.54 0) (effects (font (size 1.27 1.27))))
   (property "Value" "C2" (at 7.62 2.54 0) (effects (font (size 1.27 1.27))))
@@ -435,7 +424,6 @@
     (pin passive line (at 12.7 0.0 180) (length 2.54) (name "2" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
   )
 )
-
 (symbol "Device:TVS" (pin_names (offset 0.254)) (in_bom yes) (on_board yes)
   (property "Reference" "U" (at -7.62 2.54 0) (effects (font (size 1.27 1.27))))
   (property "Value" "TVS" (at 7.62 2.54 0) (effects (font (size 1.27 1.27))))
@@ -447,7 +435,6 @@
     (pin passive line (at 12.7 0.0 180) (length 2.54) (name "A" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
   )
 )
-
 (symbol "Device:LED2" (pin_names (offset 0.254)) (in_bom yes) (on_board yes)
   (property "Reference" "U" (at -7.62 2.54 0) (effects (font (size 1.27 1.27))))
   (property "Value" "LED2" (at 7.62 2.54 0) (effects (font (size 1.27 1.27))))
@@ -459,7 +446,6 @@
     (pin passive line (at 12.7 0.0 180) (length 2.54) (name "K" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
   )
 )
-
 (symbol "power:PWR_FLAG" (power) (pin_numbers hide) (pin_names (offset 0) hide) (in_bom yes) (on_board yes)
   (property "Reference" "#FLG" (at 0 1.905 0) (effects (font (size 1.27 1.27)) hide))
   (property "Value" "PWR_FLAG" (at 0 3.81 0) (effects (font (size 1.27 1.27))))
@@ -475,6 +461,26 @@
       (number "1" (effects (font (size 1.27 1.27)))))
   )
 )
+)
+(symbol (lib_id "Device:R_V") (at 40 30 0) (unit 1)
+  (in_bom yes) (on_board yes) (dnp no)
+  (uuid 90577c3b-8d47-4a6e-b232-522af4edb923)
+  (property "Reference" "R4" (at 40 27.46 0) (effects (font (size 1.27 1.27))))
+(property "Value" "2.2k" (at 40 32.54 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 40 30 0) (effects (font (size 1.27 1.27)) hide))
+(property "Datasheet" "~" (at 40 30 0) (effects (font (size 1.27 1.27)) hide))
+
+  (pin "1" (uuid c225830a-3836-40da-b29f-ce536a4624e3)) (pin "2" (uuid 14d94740-afeb-4009-ba18-21bcfb231a85))
+  (instances (project "smartband" (path "/a1b2c3d4-1111-4111-8111-111111111111/d1b2c3d4-4444-4444-8444-444444444444" (reference "R4") (unit 1))))
+
+
+
+
+
+
+
+
+
 )
 (wire (pts (xy 40 26.19) (xy 40 18.57)) (stroke (width 0) (type default)) (uuid c5ed8099-f441-446c-b2a9-0674197ee1b8))
 (symbol (lib_id "power:VDD") (at 40 18.57 0) (unit 1)

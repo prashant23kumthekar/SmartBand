@@ -247,17 +247,7 @@
       (number "1" (effects (font (size 1.27 1.27)))))
   )
 )
-  )
-(symbol (lib_id "Conn:Battery") (at 40.64 40.64 0) (unit 1)
-  (in_bom yes) (on_board yes) (dnp no)
-  (uuid 82b460fd-967d-44d0-915b-db0f5c8c295a)
-  (property "Reference" "J1" (at 40.64 38.1 0) (effects (font (size 1.27 1.27))))
-(property "Value" "LiPo_100-120mAh" (at 40.64 43.18 0) (effects (font (size 1.27 1.27))))
-(property "Footprint" "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical" (at 40.64 40.64 0) (effects (font (size 1.27 1.27)) hide))
-(property "Datasheet" "https://www.raytac.com" (at 40.64 40.64 0) (effects (font (size 1.27 1.27)) hide))
-
-  (pin "1" (uuid 26893234-4a73-4047-a31f-4377ed7a7678)) (pin "2" (uuid 6bb1ad05-ec72-4889-b8e0-ea6ed143a41e))
-  (instances (project "smartband" (path "/a1b2c3d4-1111-4111-8111-111111111111/b1b2c3d4-2222-4222-8222-222222222222" (reference "J1") (unit 1))))
+  
 (symbol "Protection:DW01A" (pin_names (offset 0.254)) (in_bom yes) (on_board yes)
   (property "Reference" "U" (at -7.62 5.08 0) (effects (font (size 1.27 1.27))))
   (property "Value" "DW01A" (at 7.62 5.08 0) (effects (font (size 1.27 1.27))))
@@ -272,7 +262,6 @@
     (pin passive line (at 12.7 0.0 180) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "6" (effects (font (size 1.27 1.27)))))
   )
 )
-
 (symbol "Protection:FS8205A" (pin_names (offset 0.254)) (in_bom yes) (on_board yes)
   (property "Reference" "U" (at -7.62 5.08 0) (effects (font (size 1.27 1.27))))
   (property "Value" "FS8205A" (at 7.62 5.08 0) (effects (font (size 1.27 1.27))))
@@ -288,7 +277,6 @@
     (pin passive line (at 12.7 -2.54 180) (length 2.54) (name "G2" (effects (font (size 1.27 1.27)))) (number "7" (effects (font (size 1.27 1.27)))))
   )
 )
-
 (symbol "Device:PTC" (pin_names (offset 0.254)) (in_bom yes) (on_board yes)
   (property "Reference" "U" (at -7.62 2.54 0) (effects (font (size 1.27 1.27))))
   (property "Value" "PTC" (at 7.62 2.54 0) (effects (font (size 1.27 1.27))))
@@ -300,7 +288,6 @@
     (pin passive line (at 12.7 0.0 180) (length 2.54) (name "2" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
   )
 )
-
 (symbol "Device:TVS" (pin_names (offset 0.254)) (in_bom yes) (on_board yes)
   (property "Reference" "U" (at -7.62 2.54 0) (effects (font (size 1.27 1.27))))
   (property "Value" "TVS" (at 7.62 2.54 0) (effects (font (size 1.27 1.27))))
@@ -312,7 +299,6 @@
     (pin passive line (at 12.7 0.0 180) (length 2.54) (name "A" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
   )
 )
-
 (symbol "Device:PFET" (pin_names (offset 0.254)) (in_bom yes) (on_board yes)
   (property "Reference" "U" (at -7.62 3.81 0) (effects (font (size 1.27 1.27))))
   (property "Value" "PFET" (at 7.62 3.81 0) (effects (font (size 1.27 1.27))))
@@ -325,7 +311,6 @@
     (pin passive line (at 12.7 -1.27 180) (length 2.54) (name "D" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
   )
 )
-
 (symbol "TestPoint:TP" (pin_names (offset 0.254)) (in_bom yes) (on_board yes)
   (property "Reference" "U" (at -7.62 2.54 0) (effects (font (size 1.27 1.27))))
   (property "Value" "TP" (at 7.62 2.54 0) (effects (font (size 1.27 1.27))))
@@ -336,6 +321,28 @@
     (pin passive line (at -12.7 0.0 0) (length 2.54) (name "1" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
   )
 )
+)
+(symbol (lib_id "Conn:Battery") (at 40.64 40.64 0) (unit 1)
+  (in_bom yes) (on_board yes) (dnp no)
+  (uuid 82b460fd-967d-44d0-915b-db0f5c8c295a)
+  (property "Reference" "J1" (at 40.64 38.1 0) (effects (font (size 1.27 1.27))))
+(property "Value" "LiPo_100-120mAh" (at 40.64 43.18 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical" (at 40.64 40.64 0) (effects (font (size 1.27 1.27)) hide))
+(property "Datasheet" "https://www.raytac.com" (at 40.64 40.64 0) (effects (font (size 1.27 1.27)) hide))
+
+  (pin "1" (uuid 26893234-4a73-4047-a31f-4377ed7a7678)) (pin "2" (uuid 6bb1ad05-ec72-4889-b8e0-ea6ed143a41e))
+  (instances (project "smartband" (path "/a1b2c3d4-1111-4111-8111-111111111111/b1b2c3d4-2222-4222-8222-222222222222" (reference "J1") (unit 1))))
+
+
+
+
+
+
+
+
+
+
+
 
 )
 (wire (pts (xy 50.8 39.37) (xy 58.42 39.37)) (stroke (width 0) (type default)) (uuid 71b1ce06-8fdf-4c93-a10c-f9b099e5ab6e))
