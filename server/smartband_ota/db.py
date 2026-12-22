@@ -8,8 +8,10 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    LargeBinary,
     String,
     Text,
+    UniqueConstraint,
     create_engine,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
@@ -101,6 +103,64 @@ class AuditLog(Base):
     action: Mapped[str] = mapped_column(String(64))
     detail: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
+class IngestedRecord(Base):
+    """Plan ch.14 ingestion store: idempotent upsert on (device_id, seq).
+
+    Payload is stored verbatim (the band record payload, header fields
+    broken out) so schema versions 0x01-0x0D (ch.39) round-trip without
+    the server needing to understand every record type.
+    """
+
+    __tablename__ = "ingested_records"
+    __table_args__ = (UniqueConstraint("device_id", "seq"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    device_id: Mapped[str] = mapped_column(ForeignKey("devices.id"), index=True)
+    seq: Mapped[int] = mapped_column(Integer)
+    record_type: Mapped[int] = mapped_column(Integer)
+    record_ver: Mapped[int] = mapped_column(Integer, default=1)
+    utc_s: Mapped[int] = mapped_column(Integer, default=0)
+    payload: Mapped[bytes] = mapped_column(LargeBinary, default=b"")
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow
+    )
+
+
+class ConsentLedger(Base):
+    """Plan ch.14/39 consent ledger (DPDP Act 2023 / GDPR): append-only,
+    latest entry per (device_id, purpose) is the current state. Purposes:
+    health_records, raw_strip, telemetry."""
+
+    __tablename__ = "consent_ledger"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    device_id: Mapped[str] = mapped_column(ForeignKey("devices.id"), index=True)
+    purpose: Mapped[str] = mapped_column(String(32))
+    granted: Mapped[bool] = mapped_column(Boolean)
+    policy_version: Mapped[str] = mapped_column(String(32), default="")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow
+    )
+
+
+class RawStrip(Base):
+    """Plan ch.39 consented raw-strip pipeline: separate table (separate
+    storage/retention/deletion from ingested records), explicit consent
+    required, one-tap delete via its own endpoint."""
+
+    __tablename__ = "raw_strips"
+    __table_args__ = (UniqueConstraint("device_id", "strip_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    device_id: Mapped[str] = mapped_column(ForeignKey("devices.id"), index=True)
+    strip_id: Mapped[str] = mapped_column(String(64))
+    reason: Mapped[str] = mapped_column(String(64), default="")
+    payload: Mapped[bytes] = mapped_column(LargeBinary, default=b"")
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow
+    )
 
 
 engine = None

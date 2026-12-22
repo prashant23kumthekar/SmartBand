@@ -1,0 +1,77 @@
+# SmartBand GATT spec - mirrors platform/ble_core.h, ble_hrs.h,
+# ble_band_svc.h, ble_dfu.h (plan ch.6, 23.5, 39).
+# Vendor 128-bit base is a placeholder pending registered company base.
+vendor_base: ba9d0000-7f3a-4c2e-9d1b-2e5a6c8f0001
+advertising: {slow_ms: 1000, fast_ms: 100, fast_duration_s: 30}
+connection: {idle_interval_ms: 500, idle_latency: 4, sync_interval_ms: 30,
+             sync_phy: 2M, att_mtu_sync: 247}
+services:
+  - uuid: "0x180D"
+    name: heart_rate
+    characteristics:
+      - {uuid: "0x2A37", name: hr_measurement, props: [notify]}
+      - {uuid: "0x2A38", name: body_sensor_location, props: [read], value: wrist}
+  - uuid: "0x180F"
+    name: battery
+    characteristics:
+      - {uuid: "0x2A19", name: battery_level, props: [read, notify]}
+  - uuid: "0x180A"
+    name: device_information
+    characteristics:
+      - {uuid: "0x2A26", name: firmware_revision, props: [read]}
+      - {uuid: "0x2A27", name: hardware_revision, props: [read]}
+      - {uuid: "0x2A25", name: serial_number, props: [read]}
+      - {uuid: "0x2A29", name: manufacturer_name, props: [read]}
+  - uuid: "0x1805"
+    name: current_time
+    characteristics:
+      - {uuid: "0x2A2B", name: current_time, props: [read, write],
+         perm: enc-auth}
+  - uuid: "0x1822"
+    name: pulse_oximeter
+    optional: true
+    characteristics:
+      - {uuid: "0x2A5F", name: plx_continuous, props: [notify], perm: enc-auth}
+      - {uuid: "0x2A5E", name: plx_spot_check, props: [notify], perm: enc-auth}
+  - uuid: ba9d0001-7f3a-4c2e-9d1b-2e5a6c8f0001
+    name: band_service
+    perm: enc-auth
+    characteristics:
+      - {uuid: ba9d0002-7f3a-4c2e-9d1b-2e5a6c8f0001, name: cmd, props: [write]}
+      - {uuid: ba9d0003-7f3a-4c2e-9d1b-2e5a6c8f0001, name: evt, props: [notify]}
+      - {uuid: ba9d0004-7f3a-4c2e-9d1b-2e5a6c8f0001, name: data, props: [notify]}
+      - {uuid: ba9d0005-7f3a-4c2e-9d1b-2e5a6c8f0001, name: live, props: [notify]}
+      - {uuid: ba9d0006-7f3a-4c2e-9d1b-2e5a6c8f0001, name: config,
+         props: [read, write]}
+      - {uuid: ba9d0007-7f3a-4c2e-9d1b-2e5a6c8f0001, name: debug_raw,
+         props: [notify], dev_builds_only: true}
+  - uuid: ba9d0010-7f3a-4c2e-9d1b-2e5a6c8f0001
+    name: dfu_smp
+    characteristics:
+      - {uuid: ba9d0011-7f3a-4c2e-9d1b-2e5a6c8f0001, name: smp,
+         props: [write, notify], perm: enc-auth}
+frames:
+  cmd: [opcode:u8, req_id:u8, payload:bytes]
+  evt: [req_id:u8, status:u8, payload:bytes]   # status 0=ok
+  live: [hr_x10:u16le, steps:u32le, act_cls:u8, batt:u8, wear:u8, rsvd:u8]
+opcodes:
+  - {code: 0x01, name: GET_INFO}
+  - {code: 0x02, name: SET_TIME}
+  - {code: 0x03, name: SET_PROFILE}
+  - {code: 0x04, name: START_WORKOUT}
+  - {code: 0x05, name: STOP_WORKOUT}
+  - {code: 0x06, name: START_SPOT_SPO2}
+  - {code: 0x07, name: SET_ALARMS}
+  - {code: 0x08, name: SET_GOALS}
+  - {code: 0x09, name: FIND_BAND}
+  - {code: 0x0A, name: SYNC_BEGIN, arg: from_seq:u32le}
+  - {code: 0x0B, name: SYNC_ACK, arg: last_good_seq:u32le}
+  - {code: 0x0C, name: ERASE_UPTO, arg: seq:u32le}
+  - {code: 0x0D, name: ENTER_DFU}
+  - {code: 0x0E, name: FACTORY_RESET}
+  - {code: 0x0F, name: NOTIFY_PUSH}
+  - {code: 0x10, name: SET_OPTICAL_CFG}
+  - {code: 0x11, name: START_FIT_CHECK}
+  - {code: 0x12, name: START_RHYTHM_SPOT}
+  - {code: 0x13, name: READ_STRIP, arg: strip_id:u32le}
+  - {code: 0x14, name: SET_PROX_THRESH}

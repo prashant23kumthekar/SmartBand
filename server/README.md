@@ -40,3 +40,21 @@ PYTHONPATH=. pytest -q
 private key in `/etc/smartband/root-ec-p256.pem` mode 0600 (SRV-013, SRV-045).
 Schedule `unattended-upgrades` on Ubuntu (SRV-046). Back up `SMARTBAND_DATA_DIR`
 daily (SRV-052).
+
+## Cloud APIs (plan ch.14/39)
+
+Device-token authenticated (`Authorization: Bearer <device token>`):
+
+- `POST /api/v1/devices/{id}/consent` / `GET .../consent` — consent ledger
+  (purposes: `health_records`, `raw_strip`, `telemetry`; latest entry wins).
+- `POST /api/v1/devices/{id}/records` — idempotent ingestion upsert on
+  `(device_id, seq)`; requires `health_records` consent. Body:
+  `{"records": [{"seq", "type" (0x01-0x0D), "ver", "utc_s", "payload_b64"}]}`.
+- `GET /api/v1/devices/{id}/records?from_seq=&limit=` — data export.
+- `DELETE /api/v1/devices/{id}/data` — delete records, raw strips, consent.
+- `POST /api/v1/devices/{id}/raw-strips` / `DELETE .../raw-strips` —
+  consented raw-strip pipeline (separate `raw_strip` consent and storage).
+
+Firmware registry, release channels, staged rollouts, device registry and
+telemetry are the pre-existing OTA endpoints above. OIDC user auth and the
+ML/model registry are not implemented yet.
