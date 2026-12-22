@@ -9,7 +9,6 @@ import 'package:smartband_companion/ota/dfu.dart';
 import 'package:smartband_companion/ota/protocol.dart';
 import 'package:smartband_companion/ota/server.dart';
 import 'package:smartband_companion/theme.dart';
-import 'package:smartband_companion/widgets.dart';
 
 class FirmwarePage extends StatefulWidget {
   const FirmwarePage({super.key, required this.band, this.embedded = false});
@@ -269,7 +268,7 @@ class _FirmwarePageState extends State<FirmwarePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Current ${_current}',
+                      'Current $_current',
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,

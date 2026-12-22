@@ -4,7 +4,6 @@ import 'package:smartband_companion/health/cardio.dart';
 import 'package:smartband_companion/health/engine.dart';
 import 'package:smartband_companion/health/workouts.dart';
 import 'package:smartband_companion/theme.dart';
-import 'package:smartband_companion/widgets.dart';
 
 class StrainPage extends StatefulWidget {
   const StrainPage({super.key, required this.health, required this.band});

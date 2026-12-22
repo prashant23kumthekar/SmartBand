@@ -13,7 +13,6 @@ import 'package:smartband_companion/health/sleep.dart';
 import 'package:smartband_companion/health/store.dart';
 import 'package:smartband_companion/health/vitals.dart';
 import 'package:smartband_companion/health/workouts.dart';
-import 'package:smartband_companion/models.dart';
 
 class HealthEngine extends ChangeNotifier {
   HealthEngine({

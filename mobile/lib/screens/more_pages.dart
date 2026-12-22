@@ -8,7 +8,6 @@ import 'package:smartband_companion/health/profile.dart';
 import 'package:smartband_companion/health/workouts.dart';
 import 'package:smartband_companion/screens/firmware_page.dart';
 import 'package:smartband_companion/theme.dart';
-import 'package:smartband_companion/widgets.dart';
 
 class MoreSheet extends StatelessWidget {
   const MoreSheet({super.key, required this.health, required this.band});
