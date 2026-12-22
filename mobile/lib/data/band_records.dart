@@ -285,7 +285,7 @@ void _requirePayload(int type, int version, Uint8List payload, int min) {
   if (payload.length < min) {
     throw RecordFormatException(
       'type 0x${type.toRadixString(16)} v$version payload '
-      '${payload.length}B < $minB',
+      '${payload.length}B < ${min}B',
     );
   }
 }
